@@ -33,7 +33,7 @@ import java.util.List;
 
 /**
  * Il pannello dell'uscita audio: volume con il cursore di Voltly e dispositivi collegati, da toccare per passarci la musica.
- * Se in Dettagli è scelta un'altra voce apre quella finestra di Android e si chiude subito.
+ * Si apre sempre questo: le finestre di Android si raggiungono dai due pulsanti in fondo.
  */
 public class OutputActivity extends Activity {
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT, FILL = ViewGroup.LayoutParams.MATCH_PARENT;
@@ -58,12 +58,6 @@ public class OutputActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        String mode = Prefs.output(this);
-        if (!"panel".equals(mode)) {
-            open(this, mode);
-            finish();
-            return;
-        }
         audio = getSystemService(AudioManager.class);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         colors = Palette.of(this);
@@ -76,7 +70,6 @@ public class OutputActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        if (devices == null) return;
         MusicListener.wake(this);
         Player.get(this).start();
         if (OutputSwitch.supported() && OutputSwitch.allowed(this)) router = new OutputSwitch(this);

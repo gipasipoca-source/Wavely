@@ -222,7 +222,7 @@ public class MainActivity extends Activity implements Player.Listener {
         public String getSettings() {
             try {
                 return new JSONObject().put("dim", Prefs.dim(MainActivity.this)).put("blur", Prefs.blur(MainActivity.this))
-                        .put("accent", Prefs.accent(MainActivity.this)).put("output", Prefs.output(MainActivity.this))
+                        .put("accent", Prefs.accent(MainActivity.this))
                         .put("version", BuildConfig.VERSION_NAME).toString();
             } catch (JSONException e) {
                 return "{}";
@@ -242,11 +242,6 @@ public class MainActivity extends Activity implements Player.Listener {
         @JavascriptInterface
         public void setAccent(String a) {
             if ("cover".equals(a) || a != null && COLOR.matcher(a).matches()) save(Prefs.of(MainActivity.this).edit().putString("accent", a));
-        }
-
-        @JavascriptInterface
-        public void setOutput(String o) {
-            if ("panel".equals(o) || "system".equals(o) || "bluetooth".equals(o) || "volume".equals(o)) Prefs.of(MainActivity.this).edit().putString("output", o).apply();
         }
 
         @JavascriptInterface

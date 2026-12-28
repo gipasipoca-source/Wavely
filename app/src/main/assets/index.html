@@ -270,11 +270,6 @@ ol li{margin-bottom:8px}
       <button data-t="auto">Automatico</button><button data-t="light">Chiaro</button><button data-t="dark">Scuro</button><button data-t="amoled">AMOLED</button><button data-t="dynamic">Dinamico</button><button data-t="futuristic">Futuristico</button><button data-t="newspaper">Giornale</button>
     </div>
   </div>
-  <h2>Pulsante uscita audio</h2>
-  <div class="card pad">
-    <div class="seg full" id="outSeg"><button data-v="panel">Wavely</button><button data-v="system">Android</button><button data-v="bluetooth">Bluetooth</button><button data-v="volume">Volume</button></div>
-    <p>«Wavely» apre il pannello con volume e dispositivi. Le altre voci aprono le finestre di Android.</p>
-  </div>
   <h2>App</h2>
   <div class="card">
     <div class="row"><span>Accesso alle notifiche</span><b id="accV"></b></div>
@@ -493,7 +488,6 @@ function drawFavs(){
     el('dots').appendChild(b);
   });
   seg('dots', 'data-v', o.accent || '#2fc8ff', function(v){ call('setAccent', v); });
-  seg('outSeg', 'data-v', o.output || 'panel', function(v){ call('setOutput', v); });
   seg('themeSeg', 'data-t', call('getTheme') || 'auto', function(v){ call('setTheme', v); applyTheme(v); });
   el('ver').textContent = o.version || '';
 })();
