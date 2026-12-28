@@ -1,7 +1,6 @@
 package it.valori.wavely;
 
 import android.app.Activity;
-import android.app.SearchManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -14,7 +13,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
 import android.view.ViewGroup;
@@ -47,6 +45,8 @@ public class MainActivity extends Activity implements Player.Listener {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Elenco dei «mi piace» delle versioni fino alla 1.2.2: non serve più.
+        deleteFile("metrolist.json");
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.setWebViewClient(new WebViewClient() {
@@ -87,7 +87,6 @@ public class MainActivity extends Activity implements Player.Listener {
         p.setListener(this);
         MusicListener.wake(this);
         p.start();
-        Metrolist.get(this).open();
         onPlayer();
     }
 
@@ -95,7 +94,6 @@ public class MainActivity extends Activity implements Player.Listener {
     protected void onPause() {
         visible = false;
         Player.get(this).setListener(null);
-        Metrolist.get(this).close();
         web.onPause();
         super.onPause();
     }
@@ -143,7 +141,6 @@ public class MainActivity extends Activity implements Player.Listener {
                     .put("output", p.output().name).put("outKind", p.output().kind)
                     .put("accent", String.format("#%06x", p.accent() & 0xFFFFFF)).put("art", p.artVersion())
                     .put("chosen", Prefs.player(this)).put("chosenName", label(Prefs.player(this)))
-                    .put("synced", Metrolist.get(this).synced() ? Metrolist.get(this).songs().size() : -1)
                     .put("widgets", MusicWidget.any(this));
         } catch (JSONException e) {
             return "{}";
@@ -244,33 +241,6 @@ public class MainActivity extends Activity implements Player.Listener {
             if ("cover".equals(a) || a != null && COLOR.matcher(a).matches()) save(Prefs.of(MainActivity.this).edit().putString("accent", a));
         }
 
-        @JavascriptInterface
-        public String getFavorites() {
-            return onMain(() -> Favorites.all(MainActivity.this), "[]");
-        }
-
-        @JavascriptInterface
-        public void removeFavorite(String title, String artist, boolean metrolist) {
-            runOnUiThread(() -> {
-                Player p = Player.get(MainActivity.this);
-                if (!metrolist) {
-                    Favorites.set(MainActivity.this, title, artist, null, false);
-                    p.changed();
-                } else if (SessionRules.isMetrolist(p.packageName()) && p.title().equals(title) && p.artist().equals(artist) && p.liked()) {
-                    p.like();
-                } else {
-                    toast("Metrolist permette di togliere il mi piace solo al brano in ascolto: avvialo e tocca il cuore");
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void playFavorite(String title, String artist, String id) {
-            runOnUiThread(() -> {
-                if (!Metrolist.get(MainActivity.this).play(id)) search(title, artist);
-            });
-        }
-
         /** I player installati, con nome e icona: [{"p":pacchetto,"n":nome,"i":immagine}]. */
         @JavascriptInterface
         public String getPlayers() {
@@ -282,7 +252,6 @@ public class MainActivity extends Activity implements Player.Listener {
             runOnUiThread(() -> {
                 Prefs.of(MainActivity.this).edit().putString("player", pkg == null ? "" : pkg).apply();
                 Player.get(MainActivity.this).refresh();
-                if (visible) Metrolist.get(MainActivity.this).open();
             });
         }
 
@@ -349,18 +318,6 @@ public class MainActivity extends Activity implements Player.Listener {
         AppWidgetManager m = AppWidgetManager.getInstance(this);
         boolean ok = m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(this, MusicWidget.class), null, null);
         if (!ok) toast("Tieni premuto sulla Home, scegli Widget e cerca Wavely");
-    }
-
-    private void search(String title, String artist) {
-        Intent i = new Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
-                .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/audio")
-                .putExtra(MediaStore.EXTRA_MEDIA_TITLE, title)
-                .putExtra(MediaStore.EXTRA_MEDIA_ARTIST, artist)
-                .putExtra(SearchManager.QUERY, (title + " " + artist).trim());
-        // Prima il player usato di recente (Metrolist sa cercare e avviare un brano), poi qualunque altro.
-        String last = Prefs.player(this).isEmpty() ? Prefs.of(this).getString("lastPlayer", null) : Prefs.player(this);
-        if (last != null && launch(new Intent(i).setPackage(last))) return;
-        if (!launch(i)) toast("Nessun player installato può cercare questo brano");
     }
 
     // ---- Colori
