@@ -8,12 +8,15 @@ Lo stile e i temi sono quelli di [Voltly](https://github.com/gipasipoca-source/V
 - Cuore e ripeti usano i pulsanti del player. Con Metrolist si leggono `TOGGLE_LIKE` e `TOGGLE_REPEAT` e il loro stato.
 - Il «mi piace» vale per il brano in ascolto: Metrolist non accetta altro da fuori.
 - Uscita audio: un pannello con il volume e i dispositivi collegati. Per passare la musica da uno all'altro serve Android 14 e il permesso «Dispositivi nelle vicinanze», chiesto al primo passaggio.
+- Ascolti: minuti, artisti e brani più ascoltati per settimana e mese, e cronologia. I dati restano sul telefono, fuori anche dal backup su Google.
+- Timer: pausa dopo un tempo scelto o a fine brano.
 - Scelta del player da seguire, oppure automatico.
 - Nessun permesso di rete. Serve l'accesso alle notifiche: è l'unico modo che Android dà per conoscere il brano di altre app.
 - Android 12 o successivo.
 
 ## Com'è fatta
 - `Player`: segue le sessioni multimediali e manda i comandi. `SessionRules`: regole pure, con le prove.
+- `ListenClock` e `Listens`: misurano e conservano gli ascolti. `SleepTimer`: il timer.
 - `MusicWidget`: il widget (`res/layout/widget.xml`, `widget_low.xml` per le altezze piccole).
 - `OutputActivity`: il pannello dell'uscita audio. `OutputSwitch`: il passaggio da un dispositivo all'altro con `MediaRouter2`.
 - `MainActivity` e `assets/index.html`: l'app, una pagina in un WebView come in Voltly.

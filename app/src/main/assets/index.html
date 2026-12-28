@@ -172,6 +172,29 @@ ol li{margin-bottom:8px}
 .dot{width:42px;height:42px;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 .dot.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--text)}
 .dot.cov{background:conic-gradient(#ff5a5f,#ffc53d,#3ddc84,#2fc8ff,#9a7bff,#ff5a5f)}
+#per{display:flex;align-items:center;justify-content:space-between;margin:-10px -12px 6px}
+#per span{color:var(--label);font-size:15px;font-weight:600}
+#per button{width:48px;height:48px;border:0;background:none;color:var(--text)}
+#per button:disabled{opacity:.25}
+#per svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tot{font-size:34px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+#totS{margin-top:4px;font-size:14px}
+#days{display:flex;height:132px;margin-top:18px;border-bottom:1px solid var(--line)}
+#days button{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center}
+#days i{display:block;width:min(24px,calc(100% - 2px));border-radius:4px 4px 0 0;background:var(--accent)}
+#days.pick i{opacity:.4}
+#days button.on i{opacity:1}
+#daysX{display:flex;margin-top:7px;color:var(--muted);font-size:12px;font-weight:600}
+#daysX span{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.li{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li>span{flex:1;min-width:0;font-size:15px;font-weight:600}
+.li>span>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small{display:block;margin-top:3px;color:var(--muted);font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li b{flex:none;color:var(--muted);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.li u{display:block;height:6px;margin-top:8px;border-radius:0 3px 3px 0;background:var(--accent)}
+#sleepRow{width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;color:inherit}
+#sleepRow b::after{content:'›';margin-left:8px;color:var(--muted)}
 .ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.5)}
 .ov[hidden]{display:none}
 .dlg{display:flex;flex-direction:column;width:100%;max-width:420px;max-height:min(82vh,680px);padding:22px;border-radius:28px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge),0 12px 40px rgba(0,0,0,.35)}
@@ -223,7 +246,7 @@ ol li{margin-bottom:8px}
       <button id="rep" data-do="repeat" aria-label="Ripeti"><svg viewBox="0 0 24 24"><path d="M4.5 10.5V8.6Q4.5 7 6.1 7h13.4M16.6 4l3 3-3 3M19.5 13.5v1.9q0 1.6-1.6 1.6H4.5M7.4 14l-3 3 3 3"/><path id="one" stroke-width="1.5" d="M11.2 10.8l1.2-.8v4"/></svg></button>
     </div>
   </div>
-  <div class="card" id="info"><button class="row" id="pickRow"><span>Player</span><b id="appName"></b></button></div>
+  <div class="card" id="info"><button class="row" id="pickRow"><span>Player</span><b id="appName"></b></button><button class="row" id="sleepRow"><span>Timer</span><b id="sleepV">Spento</b></button></div>
   <div class="card pad" id="addCard">
     <h3>Metti il widget sulla Home</h3>
     <p>Stessi comandi e stessa grafica, senza aprire l’app.</p>
@@ -248,6 +271,27 @@ ol li{margin-bottom:8px}
   </div>
 </section>
 
+<section id="t-ascolti">
+  <div class="seg full" id="perSeg"><button data-v="0">Settimana</button><button data-v="1">Mese</button></div>
+  <div class="card pad" id="sum">
+    <div id="per"><button id="perOld" aria-label="Periodo precedente"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button><span id="perL"></span><button id="perNew" aria-label="Periodo successivo"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+    <div id="tot"></div>
+    <p id="totS"></p>
+    <div id="days" role="group" aria-label="Minuti ascoltati ogni giorno"></div>
+    <div id="daysX" aria-hidden="true"></div>
+  </div>
+  <div id="lists">
+    <h2>Artisti più ascoltati</h2>
+    <div class="card" id="topA"></div>
+    <h2>Brani più ascoltati</h2>
+    <div class="card" id="topS"></div>
+    <h2>Cronologia</h2>
+    <div class="card" id="hist"></div>
+  </div>
+  <p class="msg" id="noList"></p>
+  <button class="btn sec" id="wipe">Cancella tutti gli ascolti</button>
+</section>
+
 <section id="t-dettagli">
   <h2>Aspetto</h2>
   <div class="card pad">
@@ -266,12 +310,28 @@ ol li{margin-bottom:8px}
 <nav>
   <button class="on" data-tab="player" data-title="Wavely"><svg viewBox="0 0 24 24"><path d="M12.5 17V5.5c.5 2.5 5 2.7 5 6.1"/><circle cx="9.5" cy="16.8" r="3"/></svg><span>Player</span></button>
   <button data-tab="widget" data-title="Widget"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M7 14h4M15 14h2"/></svg><span>Widget</span></button>
+  <button data-tab="ascolti" data-title="Ascolti"><svg viewBox="0 0 24 24"><path d="M5.5 19v-5M12 19V5M18.5 19v-8.5"/></svg><span>Ascolti</span></button>
   <button data-tab="dettagli" data-title="Dettagli"><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg><span>Dettagli</span></button>
 </nav>
 <div class="ov" id="pick" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pickT" tabindex="-1">
   <h3 id="pickT">Quale player seguire</h3>
   <div class="dbody" id="pickList" role="radiogroup" aria-labelledby="pickT"></div>
-  <button class="btn sec" id="pickNo">Chiudi</button>
+  <button class="btn sec" data-close>Chiudi</button>
+</div></div>
+<div class="ov" id="sleep" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="sleepT" tabindex="-1">
+  <h3 id="sleepT">Timer</h3>
+  <div class="lab"><span id="sleepL">Metti in pausa fra</span><b id="sleepM"></b></div>
+  <input type="range" class="sl" id="sleepS" min="5" max="120" step="5" value="30" aria-labelledby="sleepL">
+  <button class="btn" id="sleepGo">Avvia il timer</button>
+  <button class="btn sec" id="sleepEnd">Pausa a fine brano</button>
+  <button class="btn sec" id="sleepOff">Spegni il timer</button>
+  <button class="btn sec" data-close>Chiudi</button>
+</div></div>
+<div class="ov" id="wipeD" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="wipeT" tabindex="-1">
+  <h3 id="wipeT">Cancellare tutti gli ascolti?</h3>
+  <p>Spariscono cronologia e statistiche di ogni periodo. Non si possono recuperare.</p>
+  <button class="btn" id="wipeYes">Cancella</button>
+  <button class="btn sec" data-close>Annulla</button>
 </div></div>
 <script>
 function el(id){ return document.getElementById(id); }
@@ -308,12 +368,13 @@ all('nav button', function(b){
     all('section', function(s){ s.classList.toggle('on', s.id === 't-' + b.dataset.tab); });
     el('title').textContent = el('bar').textContent = b.dataset.title;
     window.scrollTo(0, 0);
+    if (b.dataset.tab === 'ascolti') drawListens(true);
   };
 });
 all('[data-do]', function(b){ b.onclick = function(){ call('command', b.dataset.do); }; });
 
 // ---- Player
-var S = {pos: 0, dur: 0}, at = 0, artSeen = null, dragging = false;
+var S = {pos: 0, dur: 0}, at = 0, sleepAt = -1, artSeen = null, dragging = false;
 var OUT = {
   bt: '<path class="f" style="fill:currentColor;stroke:none" fill-rule="evenodd" d="M10.2 3.2c4.4-1 8.4 1.2 8.4 4.8 0 2.2-1.4 3.6-3.2 4l-3.2 7.8c-.6 1.4-2 1.8-3.2 1.3S7.3 19.3 7.8 18l3.4-8.4c-.6.8-1.6 1.2-2.6.8C7.2 9.8 6.8 8 7.4 6.2c.5-1.6 1.4-2.6 2.8-3zM13.4 6.2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3z"/><path stroke-width="1.6" d="M4.6 4.6c-1.2 1.8-1.2 4.2 0 5.8"/>',
   wired: '<path d="M4 17v-5a8 8 0 0 1 16 0v5"/><rect x="3" y="13" width="4.5" height="7" rx="1.6"/><rect x="16.5" y="13" width="4.5" height="7" rx="1.6"/>',
@@ -363,7 +424,10 @@ window.update = function(o){
     P.classList.toggle('cover', !!img);
     P.style.setProperty('--art', img ? 'url("' + img + '")' : 'none');
   }
+  sleepAt = o.sleep >= 0 ? Date.now() + o.sleep : o.sleep;
+  showSleep();
   if (!dragging) paint(now());
+  drawListens();
 };
 setInterval(function(){ if (S.playing && !dragging) paint(now()); }, 250);
 (function(){
@@ -380,8 +444,7 @@ setInterval(function(){ if (S.playing && !dragging) paint(now()); }, 250);
 
 // ---- Scelta del player
 (function(){
-  var box = el('pick'), list = el('pickList');
-  function close(){ box.hidden = true; el('pickRow').focus(); }
+  var list = el('pickList');
   function row(pkg, name, note, img){
     var b = document.createElement('button'), t = document.createElement('span');
     b.className = 'pl';
@@ -393,7 +456,7 @@ setInterval(function(){ if (S.playing && !dragging) paint(now()); }, 250);
     if (note){ var n = document.createElement('small'); n.textContent = note; t.appendChild(n); }
     b.appendChild(t);
     b.appendChild(document.createElement('i'));
-    b.onclick = function(){ S.chosen = pkg; call('setPlayer', pkg); close(); };
+    b.onclick = function(){ S.chosen = pkg; call('setPlayer', pkg); closeDlg(); };
     list.appendChild(b);
   }
   el('pickRow').onclick = function(){
@@ -402,13 +465,135 @@ setInterval(function(){ if (S.playing && !dragging) paint(now()); }, 250);
     list.textContent = '';
     row('', 'Automatico', 'Segue il player che sta suonando');
     apps.forEach(function(a){ row(a.p, a.n, '', a.i); });
-    box.hidden = false;
-    box.firstElementChild.focus();
+    openDlg('pick', this);
   };
-  el('pickNo').onclick = close;
-  box.onclick = function(e){ if (e.target === box) close(); };
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !box.hidden) close(); });
-  window.onBack = function(){ if (box.hidden) return false; close(); return true; };
+})();
+
+// ---- Finestre: si chiudono con Indietro, con Esc e toccando fuori
+var opener = null;
+function openDlg(id, from){ opener = from; el(id).hidden = false; el(id).firstElementChild.focus(); }
+function closeDlg(){
+  var any = false;
+  all('.ov', function(o){ if (!o.hidden) any = o.hidden = true; });
+  if (any && opener) opener.focus();
+  opener = null;
+  return any;
+}
+window.onBack = closeDlg;
+all('.ov', function(o){ o.onclick = function(e){ if (e.target === o) closeDlg(); }; });
+all('[data-close]', function(b){ b.onclick = closeDlg; });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDlg(); });
+
+// ---- Timer
+function showSleep(){
+  var left = Math.ceil((sleepAt - Date.now()) / 60000);
+  el('sleepV').textContent = sleepAt === -1 ? 'Spento' : sleepAt === -2 ? 'A fine brano' : left > 1 ? 'Pausa fra ' + left + ' min' : 'Pausa fra meno di 1 min';
+}
+setInterval(showSleep, 5000);
+(function(){
+  var s = el('sleepS'), last = s.value;
+  function show(){ s.style.setProperty('--f', (s.value - 5) / 115); el('sleepM').textContent = s.value + ' min'; }
+  function set(v){ call('setSleep', v); closeDlg(); }
+  show();
+  s.oninput = function(){
+    show();
+    if (s.value === last) return;
+    last = s.value;
+    call('sliderHaptic', Number(last), 5, 120, false);
+  };
+  el('sleepRow').onclick = function(){
+    el('sleepOff').hidden = sleepAt === -1;
+    el('sleepEnd').disabled = !S.active;
+    openDlg('sleep', this);
+  };
+  el('sleepGo').onclick = function(){ set(Number(s.value)); };
+  el('sleepEnd').onclick = function(){ set(0); };
+  el('sleepOff').onclick = function(){ set(-1); };
+})();
+
+// ---- Ascolti
+var drawListens = (function(){
+  var month = 0, back = 0, seen = null, D = {}, picked = -1;
+  function time(ms){
+    var m = Math.round(ms / 60000), h = Math.floor(m / 60);
+    return h ? h + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : (m || (ms ? '<1' : 0)) + ' min';
+  }
+  function many(n, one, more){ return n + ' ' + (n === 1 ? one : more); }
+  function two(n){ return (n < 10 ? '0' : '') + n; }
+  function when(at){
+    var d = new Date(at), t = new Date(), k = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    return (k === 0 ? 'Oggi' : k === 1 ? 'Ieri' : d.toLocaleDateString('it', {weekday: 'short', day: 'numeric', month: 'short'})) + ', ' + d.getHours() + ':' + two(d.getMinutes());
+  }
+  function item(name, note, value, bar){
+    var r = document.createElement('div'), t = document.createElement('span'), n = document.createElement('span'), v = document.createElement('b');
+    r.className = 'li';
+    n.textContent = name; t.appendChild(n);
+    if (note){ var s = document.createElement('small'); s.textContent = note; t.appendChild(s); }
+    if (bar){ var u = document.createElement('u'); u.style.width = Math.max(2, bar * 100) + '%'; t.appendChild(u); }
+    v.textContent = value;
+    r.appendChild(t); r.appendChild(v);
+    return r;
+  }
+  function fill(id, list, make){
+    var b = el(id);
+    b.textContent = '';
+    list.forEach(function(x){ b.appendChild(make(x)); });
+    b.hidden = b.previousElementSibling.hidden = !list.length;
+  }
+  function dayName(i){ return month ? 'Giorno ' + (i + 1) : ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'][i]; }
+  // In alto il totale o, toccando una colonna, quel giorno.
+  function head(){
+    el('days').classList.toggle('pick', picked >= 0);
+    all('#days button', function(b, i){ b.classList.toggle('on', i === picked); b.setAttribute('aria-pressed', i === picked); });
+    el('tot').textContent = time(picked < 0 ? D.total : D.days[picked]);
+    el('totS').textContent = picked < 0 ? many(D.songs, 'brano', 'brani') + ', ' + many(D.artists, 'artista', 'artisti') : dayName(picked);
+  }
+  function draw(){
+    var max = Math.max.apply(null, D.days.concat(1)), box = el('days'), x = el('daysX');
+    el('perL').textContent = D.label;
+    el('perOld').disabled = !D.older;
+    el('perNew').disabled = !back;
+    box.textContent = x.textContent = '';
+    D.days.forEach(function(ms, i){
+      var b = document.createElement('button'), bar = document.createElement('i'), l = document.createElement('span');
+      bar.style.height = ms ? Math.max(3, ms / max * 100) + '%' : 0;
+      b.setAttribute('aria-label', dayName(i) + ': ' + time(ms));
+      b.onclick = function(){ picked = picked === i ? -1 : i; head(); };
+      b.appendChild(bar); box.appendChild(b);
+      l.textContent = month ? (i % 7 ? '' : i + 1) : 'LMMGVSD'[i];
+      x.appendChild(l);
+    });
+    head();
+    fill('topA', D.topArtists, function(a){ return item(a.n, '', time(a.ms), a.ms / D.topArtists[0].ms); });
+    fill('topS', D.topSongs, function(s){ return item(s.t, s.a, many(s.c, 'ascolto', 'ascolti')); });
+    fill('hist', D.recent, function(p){ return item(p.t, p.a, when(p.at)); });
+    var none = !D.recent.length;
+    el('lists').hidden = none;
+    el('noList').hidden = !none;
+    el('noList').textContent = D.older || back ? 'Nessun ascolto in questo periodo.' : 'Ascolta la musica come sempre: qui trovi minuti, artisti e brani più ascoltati. I dati restano sul telefono.';
+    el('wipe').hidden = none && !D.older && !back;
+  }
+  function load(force){
+    if (!el('t-ascolti').classList.contains('on')) return;
+    var raw = call('getListens', !!month, back) || '{}';
+    if (raw === seen && !force) return;
+    seen = raw;
+    try { D = JSON.parse(raw); } catch (e) { D = {}; }
+    if (D.days) draw();
+  }
+  function go(){ picked = -1; load(true); }
+  all('#perSeg button', function(b){ b.onclick = function(){
+    month = Number(b.dataset.v); back = 0;
+    all('#perSeg button', function(x){ x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    go();
+  }; });
+  el('perSeg').firstElementChild.classList.add('on');
+  el('perOld').onclick = function(){ back++; go(); };
+  el('perNew').onclick = function(){ if (back) back--; go(); };
+  el('wipe').onclick = function(){ openDlg('wipeD', this); };
+  el('wipeYes').onclick = function(){ call('clearListens'); back = 0; picked = -1; closeDlg(); setTimeout(load, 300); };
+  setInterval(load, 20000);
+  return load;
 })();
 
 // ---- Impostazioni

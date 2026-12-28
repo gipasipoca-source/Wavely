@@ -141,7 +141,7 @@ public class MainActivity extends Activity implements Player.Listener {
                     .put("output", p.output().name).put("outKind", p.output().kind)
                     .put("accent", String.format("#%06x", p.accent() & 0xFFFFFF)).put("art", p.artVersion())
                     .put("chosen", Prefs.player(this)).put("chosenName", label(Prefs.player(this)))
-                    .put("widgets", MusicWidget.any(this));
+                    .put("sleep", SleepTimer.left(this)).put("widgets", MusicWidget.any(this));
         } catch (JSONException e) {
             return "{}";
         }
@@ -239,6 +239,28 @@ public class MainActivity extends Activity implements Player.Listener {
         @JavascriptInterface
         public void setAccent(String a) {
             if ("cover".equals(a) || a != null && COLOR.matcher(a).matches()) save(Prefs.of(MainActivity.this).edit().putString("accent", a));
+        }
+
+        /** Minuti di attesa prima della pausa; 0 per la fine del brano, -1 per spegnere il timer. */
+        @JavascriptInterface
+        public void setSleep(int minutes) {
+            runOnUiThread(() -> {
+                if (minutes < 0) SleepTimer.cancel(MainActivity.this);
+                else if (minutes == 0) SleepTimer.endOfSong(MainActivity.this);
+                else SleepTimer.minutes(MainActivity.this, minutes);
+                onPlayer();
+            });
+        }
+
+        /** Gli ascolti della settimana o del mese, "back" periodi fa. */
+        @JavascriptInterface
+        public String getListens(boolean month, int back) {
+            return Listens.get(MainActivity.this).json(month, Math.max(0, back));
+        }
+
+        @JavascriptInterface
+        public void clearListens() {
+            runOnUiThread(() -> Player.get(MainActivity.this).forgetListens());
         }
 
         /** I player installati, con nome e icona: [{"p":pacchetto,"n":nome,"i":immagine}]. */

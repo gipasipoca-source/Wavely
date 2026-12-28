@@ -63,6 +63,9 @@ public class MusicWidget extends AppWidgetProvider {
             case "repeat":
                 p.repeat();
                 break;
+            case "sleep":
+                SleepTimer.check(c);
+                break;
             default:
                 if (what.startsWith("seek")) p.seek((Integer.parseInt(what.substring(4)) + .5f) / ZONES);
                 break;
@@ -210,8 +213,12 @@ public class MusicWidget extends AppWidgetProvider {
         }
     }
 
-    private static void click(Context c, RemoteViews v, int id, String what) {
+    static PendingIntent command(Context c, String what) {
         Intent i = new Intent(c, MusicWidget.class).setAction(ACTION).setData(Uri.fromParts("wavely", what, null));
-        v.setOnClickPendingIntent(id, PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private static void click(Context c, RemoteViews v, int id, String what) {
+        v.setOnClickPendingIntent(id, command(c, what));
     }
 }

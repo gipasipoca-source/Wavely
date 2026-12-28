@@ -66,16 +66,33 @@ final class Player {
     private int artVersion;
     private int coverAccent = Prefs.DEFAULT_ACCENT;
     private Output output;
+    private final ListenClock clock;
 
     private Player(Context c) {
         context = c;
         sessions = c.getSystemService(MediaSessionManager.class);
         audio = c.getSystemService(AudioManager.class);
+        Listens listens = Listens.get(c);
+        clock = new ListenClock(listens::save);
+        clock.resume(listens.latest());
     }
 
     // ---- Avvio
 
     private final MediaSessionManager.OnActiveSessionsChangedListener onSessions = list -> choose(list);
+
+    /** Android scorda chi ascolta le sessioni quando l'accesso alle notifiche viene tolto: appena torna ci si registra di nuovo. */
+    void restart() {
+        if (started) {
+            sessions.removeOnActiveSessionsChangedListener(onSessions);
+            try {
+                sessions.addOnActiveSessionsChangedListener(onSessions, MusicListener.component(context), main);
+            } catch (SecurityException e) {
+                // ci riprova la prossima connessione
+            }
+        }
+        start();
+    }
 
     /** Comincia a seguire i player. Si può chiamare più volte: senza permesso non fa niente. */
     void start() {
@@ -242,10 +259,31 @@ final class Player {
         if (pkg != null && !pkg.equals(Prefs.of(context).getString("lastPlayer", null))) {
             Prefs.of(context).edit().putString("lastPlayer", pkg).apply();
         }
+        listen();
+        SleepTimer.check(context);
         readArt();
         MusicWidget.updateAll(context);
         if (listener != null) listener.onPlayer();
         tick();
+    }
+
+    /** Quanto si ascolta: si misura a ogni cambio e, mentre la musica va, ogni tanto. */
+    private void listen() {
+        main.removeCallbacks(measure);
+        String app = packageName();
+        clock.sample(SystemClock.elapsedRealtime(), System.currentTimeMillis(), title(), artist(), app == null ? "" : app,
+                sounding(), position(), duration());
+        if (sounding()) main.postDelayed(measure, 20000);
+    }
+
+    private final Runnable measure = this::listen;
+
+    /** Cancella la cronologia; il brano in ascolto riparte da zero. */
+    void forgetListens() {
+        clock.forget();
+        Listens.get(context).clear();
+        listen();
+        changed();
     }
 
     /** I player mandano più avvisi di fila per lo stesso cambio: se ne fa uno solo. */
@@ -385,6 +423,29 @@ final class Player {
 
     boolean playing() {
         return current != null && moving(current);
+    }
+
+    /** Suona davvero: non sta caricando né saltando. */
+    private boolean sounding() {
+        PlaybackState s = current == null ? null : current.getPlaybackState();
+        return s != null && s.getState() == PlaybackState.STATE_PLAYING;
+    }
+
+    /** Quanto manca alla fine del brano in ms, alla velocità attuale; -1 se è in pausa o non si sa. */
+    long remaining() {
+        if (!sounding() || duration() <= 0) return -1;
+        float speed = current.getPlaybackState().getPlaybackSpeed();
+        return Math.round(Math.max(0, duration() - position()) / (speed > 0 ? speed : 1));
+    }
+
+    /** Fermo in fondo al brano: la coda è finita. */
+    boolean finished() {
+        return !playing() && duration() > 0 && position() >= duration() - 1000;
+    }
+
+    /** Mette in pausa tutti i player seguiti che suonano. */
+    void pauseAll() {
+        for (MediaController c : watched) if (moving(c)) c.getTransportControls().pause();
     }
 
     private String text(String... keys) {

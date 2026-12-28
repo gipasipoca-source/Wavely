@@ -44,7 +44,7 @@ public class MusicListener extends NotificationListenerService {
     @Override
     public void onListenerConnected() {
         live = this;
-        Player.get(this).start();
+        Player.get(this).restart();
     }
 
     @Override
