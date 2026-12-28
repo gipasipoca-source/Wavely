@@ -33,7 +33,7 @@ import java.util.List;
 
 /**
  * Il pannello dell'uscita audio: volume con il cursore di Voltly e dispositivi collegati, da toccare per passarci la musica.
- * Si apre sempre questo: le finestre di Android si raggiungono dai due pulsanti in fondo.
+ * Si apre sempre questo: per collegare un altro dispositivo il pulsante in fondo apre il Bluetooth di Android.
  */
 public class OutputActivity extends Activity {
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT, FILL = ViewGroup.LayoutParams.MATCH_PARENT;
@@ -155,9 +155,6 @@ public class OutputActivity extends Activity {
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(FILL, WRAP);
         bp.topMargin = dp(18);
         card.addView(button(R.string.connect, "bluetooth"), bp);
-        bp = new LinearLayout.LayoutParams(FILL, WRAP);
-        bp.topMargin = dp(10);
-        card.addView(button(R.string.android_switcher, "system"), bp);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackground(bg);
