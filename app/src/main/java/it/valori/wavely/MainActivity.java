@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.SearchManager;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -180,7 +181,7 @@ public class MainActivity extends Activity implements Player.Listener {
                     case "previous": p.previous(); break;
                     case "like": p.like(); break;
                     case "repeat": p.repeat(); break;
-                    case "output": OutputActivity.open(MainActivity.this); break;
+                    case "output": startActivity(new Intent(MainActivity.this, OutputActivity.class)); break;
                     case "open": openPlayer(); break;
                     case "access": openAccess(); break;
                     case "info": openInfo(); break;
@@ -213,7 +214,7 @@ public class MainActivity extends Activity implements Player.Listener {
 
         @JavascriptInterface
         public String getDynamicColors() {
-            DynamicColors.Result r = dynamicColors();
+            DynamicColors.Result r = dynamicColors(MainActivity.this);
             return r == null ? "" : r.json();
         }
 
@@ -221,7 +222,7 @@ public class MainActivity extends Activity implements Player.Listener {
         public String getSettings() {
             try {
                 return new JSONObject().put("dim", Prefs.dim(MainActivity.this)).put("blur", Prefs.blur(MainActivity.this))
-                        .put("accent", Prefs.accent(MainActivity.this)).put("output", Prefs.output(MainActivity.this))
+                        .put("accent", Prefs.accent(MainActivity.this))
                         .put("version", BuildConfig.VERSION_NAME).toString();
             } catch (JSONException e) {
                 return "{}";
@@ -241,11 +242,6 @@ public class MainActivity extends Activity implements Player.Listener {
         @JavascriptInterface
         public void setAccent(String a) {
             if ("cover".equals(a) || a != null && COLOR.matcher(a).matches()) save(Prefs.of(MainActivity.this).edit().putString("accent", a));
-        }
-
-        @JavascriptInterface
-        public void setOutput(String o) {
-            if ("system".equals(o) || "bluetooth".equals(o) || "volume".equals(o)) Prefs.of(MainActivity.this).edit().putString("output", o).apply();
         }
 
         @JavascriptInterface
@@ -377,7 +373,7 @@ public class MainActivity extends Activity implements Player.Listener {
         if ("newspaper".equals(t)) bg = night ? Theme.PAPER_DARK : Theme.PAPER_LIGHT;
         if ("futuristic".equals(t)) bg = Theme.FUTURE_BG;
         if ("dynamic".equals(t)) {
-            DynamicColors.Result r = dynamicColors();
+            DynamicColors.Result r = dynamicColors(this);
             if (r != null) bg = r.bg;
         }
         Window w = getWindow();
@@ -392,9 +388,8 @@ public class MainActivity extends Activity implements Player.Listener {
         }
     }
 
-    private DynamicColors.Result dynamicColors() {
-        return DynamicColors.forDevice(Build.VERSION.SDK_INT, (group, tone) -> getResources().getColor(SYSTEM_COLORS[group][tone], getTheme()),
-                Theme.systemNight(this));
+    static DynamicColors.Result dynamicColors(Context c) {
+        return DynamicColors.forDevice(Build.VERSION.SDK_INT, (group, tone) -> c.getColor(SYSTEM_COLORS[group][tone]), Theme.systemNight(c));
     }
 
     // Toni 0, 10, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 di ogni gruppo (stesso ordine di DynamicColors).

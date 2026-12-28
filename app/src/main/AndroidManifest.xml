@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Nessun permesso di rete: l'app non può inviare dati fuori dal telefono. -->
+    <!-- "Dispositivi nelle vicinanze": serve solo per passare la musica dalle cuffie al telefono e viceversa, si chiede al primo passaggio -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
     <queries>
         <!-- Nome e apertura dei player musicali -->
         <intent>
@@ -33,10 +41,11 @@
         </activity>
         <activity
             android:name=".OutputActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
-            android:theme="@style/Invisible" />
+            android:theme="@style/Panel" />
 
         <!-- Android dà accesso ai brani in riproduzione solo a un servizio di questo tipo. Il filtro "ongoing" esclude le altre notifiche. -->
         <service
