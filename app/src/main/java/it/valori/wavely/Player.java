@@ -453,6 +453,11 @@ final class Player {
         return s != null && (s.getActions() & action) != 0;
     }
 
+    /** Il player seguito, o nullo. */
+    MediaController controller() {
+        return current;
+    }
+
     Output output() {
         if (output == null) output = Output.now(context, current);
         return output;

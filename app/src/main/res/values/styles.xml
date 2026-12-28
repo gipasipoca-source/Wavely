@@ -6,6 +6,11 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
-    <!-- Finestra invisibile: serve solo ad aprire il pannello dell'uscita audio dal widget -->
-    <style name="Invisible" parent="@android:style/Theme.NoDisplay" />
+    <!-- Pannello dell'uscita audio: una scheda in basso, sopra la Home -->
+    <style name="Panel" parent="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+    </style>
 </resources>

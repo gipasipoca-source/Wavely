@@ -272,8 +272,8 @@ ol li{margin-bottom:8px}
   </div>
   <h2>Pulsante uscita audio</h2>
   <div class="card pad">
-    <div class="seg full" id="outSeg"><button data-v="system">Selettore</button><button data-v="bluetooth">Bluetooth</button><button data-v="volume">Volume</button></div>
-    <p>Se «Selettore» non si apre sul tuo telefono, scegli un’altra voce.</p>
+    <div class="seg full" id="outSeg"><button data-v="panel">Wavely</button><button data-v="system">Android</button><button data-v="bluetooth">Bluetooth</button><button data-v="volume">Volume</button></div>
+    <p>«Wavely» apre il pannello con volume e dispositivi. Le altre voci aprono le finestre di Android.</p>
   </div>
   <h2>App</h2>
   <div class="card">
@@ -484,7 +484,7 @@ function drawFavs(){
   function blur(v){ el('player').classList.toggle('blur', v === '1'); }
   blur(o.blur ? '1' : '0');
   seg('blurSeg', 'data-v', o.blur ? '1' : '0', function(v){ blur(v); call('setBlur', v === '1'); });
-  [['#2fc8ff', 'Azzurro'], ['cover', 'Dalla copertina'], ['#3ddc84', 'Verde'], ['#ffc53d', 'Giallo'], ['#ff7a45', 'Arancio'], ['#ff5c8a', 'Rosa'], ['#a98bff', 'Viola'], ['#ffffff', 'Bianco']].forEach(function(c){
+  [['cover', 'Dalla copertina'], ['#2fc8ff', 'Azzurro'], ['#3ddc84', 'Verde'], ['#ffc53d', 'Giallo'], ['#ff7a45', 'Arancio'], ['#ff5c8a', 'Rosa'], ['#a98bff', 'Viola'], ['#ffffff', 'Bianco']].forEach(function(c){
     var b = document.createElement('button');
     b.className = 'dot' + (c[0] === 'cover' ? ' cov' : '');
     if (c[0] !== 'cover') b.style.setProperty('--c', c[0]);
@@ -493,7 +493,7 @@ function drawFavs(){
     el('dots').appendChild(b);
   });
   seg('dots', 'data-v', o.accent || '#2fc8ff', function(v){ call('setAccent', v); });
-  seg('outSeg', 'data-v', o.output || 'system', function(v){ call('setOutput', v); });
+  seg('outSeg', 'data-v', o.output || 'panel', function(v){ call('setOutput', v); });
   seg('themeSeg', 'data-t', call('getTheme') || 'auto', function(v){ call('setTheme', v); applyTheme(v); });
   el('ver').textContent = o.version || '';
 })();

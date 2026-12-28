@@ -44,8 +44,8 @@ final class Prefs {
         return of(c).getString("player", "");
     }
 
-    /** Che cosa apre il pulsante dell'uscita audio: "system", "bluetooth" o "volume". */
+    /** Che cosa apre il pulsante dell'uscita audio: "panel" (quello di Wavely), "system", "bluetooth" o "volume". */
     static String output(Context c) {
-        return of(c).getString("output", "system");
+        return of(c).getString("output", "panel");
     }
 }
