@@ -39,6 +39,11 @@ final class Prefs {
         }
     }
 
+    /** Il player da seguire: il nome del pacchetto, o vuoto per seguire quello che suona. */
+    static String player(Context c) {
+        return of(c).getString("player", "");
+    }
+
     /** Che cosa apre il pulsante dell'uscita audio: "system", "bluetooth" o "volume". */
     static String output(Context c) {
         return of(c).getString("output", "system");

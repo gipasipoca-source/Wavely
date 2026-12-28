@@ -179,6 +179,24 @@ ol li{margin-bottom:8px}
 .fav .go span+span{margin-top:3px;color:var(--muted);font-weight:500;font-size:13px}
 .fav .x{flex:none;width:48px;height:48px;margin-right:-14px;border:0;background:none;color:var(--accent)}
 .fav .x svg{width:22px;height:22px;fill:currentColor}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.5)}
+.ov[hidden]{display:none}
+.dlg{display:flex;flex-direction:column;width:100%;max-width:420px;max-height:min(82vh,680px);padding:22px;border-radius:28px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge),0 12px 40px rgba(0,0,0,.35)}
+.dlg:focus{outline:none}
+.dlg h3{flex:none;margin-bottom:10px;color:var(--text);font-size:18px;font-weight:700;line-height:1.3}
+.dbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#pickRow{width:100%;border:0;background:none;font:inherit;text-align:left;color:inherit}
+#pickRow b::after{content:'›';margin-left:8px;color:var(--muted)}
+.pl{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:600 15px system-ui,sans-serif;text-align:left}
+.pl:first-child{border-top:0}
+.pl img,.pl svg{flex:none;width:36px;height:36px;border-radius:10px}
+.pl svg{padding:6px;background:var(--track);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl span{flex:1;min-width:0}
+.pl small{display:block;margin-top:2px;color:var(--muted);font-weight:500;font-size:13px}
+.pl i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--muted)}
+.pl[aria-checked=true] i{box-shadow:inset 0 0 0 7px var(--accent)}
+.fav{content-visibility:auto;contain-intrinsic-size:auto 66px}
+#syncMsg{padding:0 22px 10px;font-weight:600}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wave animate{display:none}}
 </style>
@@ -214,7 +232,7 @@ ol li{margin-bottom:8px}
       <button id="rep" data-do="repeat" aria-label="Ripeti"><svg viewBox="0 0 24 24"><path d="M4.5 10.5V8.6Q4.5 7 6.1 7h13.4M16.6 4l3 3-3 3M19.5 13.5v1.9q0 1.6-1.6 1.6H4.5M7.4 14l-3 3 3 3"/><path id="one" stroke-width="1.5" d="M11.2 10.8l1.2-.8v4"/></svg></button>
     </div>
   </div>
-  <div class="card" id="info"><div class="row"><span>Player</span><b id="appName"></b></div></div>
+  <div class="card" id="info"><button class="row" id="pickRow"><span>Player</span><b id="appName"></b></button></div>
   <div class="card pad" id="addCard">
     <h3>Metti il widget sulla Home</h3>
     <p>Stessi comandi e stessa grafica, senza aprire l’app.</p>
@@ -240,6 +258,7 @@ ol li{margin-bottom:8px}
 </section>
 
 <section id="t-preferiti">
+  <p id="syncMsg" hidden></p>
   <div class="card" id="favs"></div>
   <p class="msg" id="noFavs">Tocca il cuore mentre ascolti un brano: lo ritrovi qui.</p>
 </section>
@@ -270,6 +289,11 @@ ol li{margin-bottom:8px}
   <button data-tab="preferiti" data-title="Preferiti"><svg viewBox="0 0 24 24"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C6.4 16.4 2.6 13 2.6 8.9c0-3 2.3-5.2 5.1-5.2 1.7 0 3.3.8 4.3 2.1 1-1.3 2.6-2.1 4.3-2.1 2.8 0 5.1 2.2 5.1 5.2 0 4.1-3.8 7.5-8.6 11.4-.2.2-.5.3-.8.3z"/></svg><span>Preferiti</span></button>
   <button data-tab="dettagli" data-title="Dettagli"><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg><span>Dettagli</span></button>
 </nav>
+<div class="ov" id="pick" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pickT" tabindex="-1">
+  <h3 id="pickT">Quale player seguire</h3>
+  <div class="dbody" id="pickList" role="radiogroup" aria-labelledby="pickT"></div>
+  <button class="btn sec" id="pickNo">Chiudi</button>
+</div></div>
 <script>
 function el(id){ return document.getElementById(id); }
 function all(q, f){ Array.prototype.forEach.call(document.querySelectorAll(q), f); }
@@ -352,8 +376,10 @@ window.update = function(o){
   el('rep').classList.toggle('on', o.repeat > 0);
   el('one').style.display = o.repeat === 1 ? '' : 'none';
   el('seekBar').disabled = !o.canSeek;
-  el('info').hidden = !o.app;
-  el('appName').textContent = o.app || '';
+  el('info').hidden = !o.allowed;
+  el('appName').textContent = o.chosen ? o.chosenName || o.chosen : 'Automatico' + (o.app ? ' (' + o.app + ')' : '');
+  el('syncMsg').hidden = !(o.synced >= 0);
+  el('syncMsg').textContent = 'Sincronizzati con Metrolist: ' + (o.synced === 1 ? '1 brano' : o.synced + ' brani');
   el('addCard').hidden = !!o.widgets || !o.allowed;
   if (o.art !== artSeen){
     artSeen = o.art;
@@ -391,15 +417,48 @@ function drawFavs(){
     t.textContent = x.t; a.textContent = x.a;
     go.appendChild(t);
     if (x.a) go.appendChild(a);
-    go.onclick = function(){ call('playFavorite', x.t, x.a); };
+    go.onclick = function(){ call('playFavorite', x.t, x.a, x.id || ''); };
     del.setAttribute('aria-label', 'Togli ' + x.t + ' dai preferiti');
     del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C6.4 16.4 2.6 13 2.6 8.9c0-3 2.3-5.2 5.1-5.2 1.7 0 3.3.8 4.3 2.1 1-1.3 2.6-2.1 4.3-2.1 2.8 0 5.1 2.2 5.1 5.2 0 4.1-3.8 7.5-8.6 11.4-.2.2-.5.3-.8.3z"/></svg>';
-    del.onclick = function(){ call('removeFavorite', x.t, x.a); };
+    del.onclick = function(){ call('removeFavorite', x.t, x.a, !!x.m); };
     r.appendChild(go); r.appendChild(del); box.appendChild(r);
   });
   box.hidden = !list.length;
   el('noFavs').hidden = !!list.length;
 }
+
+// ---- Scelta del player
+(function(){
+  var box = el('pick'), list = el('pickList');
+  function close(){ box.hidden = true; el('pickRow').focus(); }
+  function row(pkg, name, note, img){
+    var b = document.createElement('button'), t = document.createElement('span');
+    b.className = 'pl';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String((S.chosen || '') === pkg));
+    if (img){ var i = document.createElement('img'); i.src = img; i.alt = ''; b.appendChild(i); }
+    else b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12.5 17V5.5c.5 2.5 5 2.7 5 6.1"/><circle cx="9.5" cy="16.8" r="3"/></svg>';
+    t.textContent = name;
+    if (note){ var n = document.createElement('small'); n.textContent = note; t.appendChild(n); }
+    b.appendChild(t);
+    b.appendChild(document.createElement('i'));
+    b.onclick = function(){ S.chosen = pkg; call('setPlayer', pkg); close(); };
+    list.appendChild(b);
+  }
+  el('pickRow').onclick = function(){
+    var apps = [];
+    try { apps = JSON.parse(call('getPlayers') || '[]'); } catch (e) {}
+    list.textContent = '';
+    row('', 'Automatico', 'Segue il player che sta suonando');
+    apps.forEach(function(a){ row(a.p, a.n, '', a.i); });
+    box.hidden = false;
+    box.firstElementChild.focus();
+  };
+  el('pickNo').onclick = close;
+  box.onclick = function(e){ if (e.target === box) close(); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !box.hidden) close(); });
+  window.onBack = function(){ if (box.hidden) return false; close(); return true; };
+})();
 
 // ---- Impostazioni
 (function(){

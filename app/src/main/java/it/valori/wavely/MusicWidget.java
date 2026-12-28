@@ -147,7 +147,10 @@ public class MusicWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.title, title);
 
         v.setImageViewResource(R.id.play, p.playing() ? R.drawable.ic_pause : R.drawable.ic_play);
-        click(c, v, R.id.play, "play");
+        // Il player scelto non è aperto: il tasto play lo apre.
+        PendingIntent opener = p.opener();
+        if (allowed && p.packageName() == null && opener != null) v.setOnClickPendingIntent(R.id.play, opener);
+        else click(c, v, R.id.play, "play");
         click(c, v, R.id.previous, "previous");
         click(c, v, R.id.next, "next");
 
@@ -177,7 +180,7 @@ public class MusicWidget extends AppWidgetProvider {
         }
 
         // Il resto del widget apre il player; senza permesso o senza musica apre Wavely.
-        PendingIntent open = active ? p.opener() : null;
+        PendingIntent open = allowed ? opener : null;
         if (open == null) open = PendingIntent.getActivity(c, 3, new Intent(c, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         v.setOnClickPendingIntent(android.R.id.background, open);
