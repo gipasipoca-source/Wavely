@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Wavely</string>
+    <string name="widget_description">Il brano in ascolto, con copertina, onda e comandi</string>
+    <string name="output">Uscita audio</string>
+    <string name="like">Preferito</string>
+    <string name="previous">Brano precedente</string>
+    <string name="play_pause">Riproduci o metti in pausa</string>
+    <string name="next">Brano successivo</string>
+    <string name="repeat">Ripeti</string>
+    <string name="this_phone">Questo telefono</string>
+    <string name="headphones">Cuffie</string>
+    <string name="cast">Altro dispositivo</string>
+    <string name="nothing_playing">Nessun brano in riproduzione</string>
+    <string name="needs_access">Tocca per attivare Wavely</string>
+</resources>

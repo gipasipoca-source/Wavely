@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Come in Voltly: nessuna chiave né password nel progetto. La firma di rilascio si legge da keystore.properties
+// nella cartella principale (vedi keystore.properties.example).
+def releaseProps = new Properties()
+def releaseFile = rootProject.file('keystore.properties')
+if (releaseFile.exists()) releaseFile.withInputStream { releaseProps.load(it) }
+
+android {
+    namespace 'it.valori.wavely'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'it.valori.wavely'
+        // Android 12: da qui un widget può cambiare misura e colore dei suoi elementi (onda e colore d'accento).
+        minSdk 31
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            if (releaseProps['storeFile']) {
+                storeFile rootProject.file(releaseProps['storeFile'])
+                storePassword releaseProps['storePassword']
+                keyAlias releaseProps['keyAlias']
+                keyPassword releaseProps['keyPassword'] ?: releaseProps['storePassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.release.storeFile) signingConfig signingConfigs.release
+        }
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all { t -> ['cover', 'robolectric.dependency.repo.url'].each { k -> if (System.getProperty(k)) t.systemProperty k, System.getProperty(k) } }
+        }
+    }
+}
+
+dependencies {
+    // Serve solo per la ripetizione: Android non la espone nei suoi controller, la libreria sì.
+    implementation 'androidx.media:media:1.7.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}

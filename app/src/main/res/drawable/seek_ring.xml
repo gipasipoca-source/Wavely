@@ -1,0 +1,11 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- La misura segue l'avanzamento: il contenuto resta attaccato al bordo destro, quindi il pallino è sempre al punto giusto. -->
+    <item android:id="@android:id/progress">
+        <scale android:scaleWidth="100%" android:scaleGravity="left|fill_vertical" android:useIntrinsicSizeAsMinimum="true">
+            <layer-list>
+                <item android:width="32dp" android:height="32dp" android:gravity="right|center_vertical"><shape android:shape="oval"><solid android:color="#00000000" /></shape></item>
+                <item android:width="17dp" android:height="17dp" android:right="7.5dp" android:gravity="right|center_vertical"><shape android:shape="oval"><solid android:color="#FFFFFFFF" /></shape></item>
+            </layer-list>
+        </scale>
+    </item>
+</layer-list>

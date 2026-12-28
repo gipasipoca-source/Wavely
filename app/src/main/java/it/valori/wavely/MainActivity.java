@@ -1,0 +1,367 @@
+package it.valori.wavely;
+
+import android.app.Activity;
+import android.app.SearchManager;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.util.Base64;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.util.regex.Pattern;
+
+/** La schermata: come in Voltly è una pagina inclusa nell'app, con un ponte verso Java. Nessuna pagina esterna viene mai aperta qui. */
+public class MainActivity extends Activity implements Player.Listener {
+    private static final Pattern COLOR = Pattern.compile("#[0-9a-f]{6}");
+    private static long lastCrash = -60000;
+    private WebView web;
+    private boolean visible;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        web.getSettings().setJavaScriptEnabled(true);
+        web.setWebViewClient(new WebViewClient() {
+            /** Se Android chiude il motore della pagina (poca memoria) si riapre la schermata invece di chiudere l'app. */
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                long now = SystemClock.elapsedRealtime();
+                // Se succede due volte di fila non si insiste: il widget continua comunque a funzionare.
+                if (visible && now - lastCrash > 30000) recreate();
+                else finish();
+                lastCrash = now;
+                return true;
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "app");
+        web.loadUrl("file:///android_asset/index.html");
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (Build.VERSION.SDK_INT >= 35) {
+            // Da Android 15 la finestra va sotto le barre di sistema: qui si lascia loro lo spazio.
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsets.CONSUMED;
+            });
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+        setContentView(root);
+        applyChrome();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        visible = true;
+        web.onResume();
+        Player p = Player.get(this);
+        p.setListener(this);
+        MusicListener.wake(this);
+        p.start();
+        onPlayer();
+    }
+
+    @Override
+    protected void onPause() {
+        visible = false;
+        Player.get(this).setListener(null);
+        web.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        web.destroy();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        applyChrome();
+        js("window.themeChanged && themeChanged()");
+    }
+
+    private void js(String code) {
+        web.evaluateJavascript(code, null);
+    }
+
+    @Override
+    public void onPlayer() {
+        if (visible) js("window.update && update(" + state().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")");
+    }
+
+    // ---- Dati per la pagina
+
+    private String state() {
+        Player p = Player.get(this);
+        JSONObject o = new JSONObject();
+        try {
+            o.put("allowed", MusicListener.allowed(this)).put("active", p.active()).put("playing", p.playing())
+                    .put("title", p.title()).put("artist", p.artist()).put("app", p.appName())
+                    .put("pos", p.position()).put("dur", p.duration()).put("canSeek", p.canSeek())
+                    .put("liked", p.active() && p.liked()).put("canRepeat", p.canRepeat()).put("repeat", p.repeatMode())
+                    .put("output", p.output().name).put("outKind", p.output().kind)
+                    .put("accent", String.format("#%06x", p.accent() & 0xFFFFFF)).put("art", p.artVersion())
+                    .put("widgets", MusicWidget.any(this));
+        } catch (JSONException e) {
+            return "{}";
+        }
+        return o.toString();
+    }
+
+    /** Le funzioni che la pagina può chiamare. Girano su un altro thread: tutto passa da quello principale. */
+    private final class Bridge {
+        @JavascriptInterface
+        public void ready() {
+            runOnUiThread(MainActivity.this::onPlayer);
+        }
+
+        /** La copertina come immagine incorporata; vuoto se non c'è. */
+        @JavascriptInterface
+        public String getArt() {
+            Bitmap b = Player.get(MainActivity.this).art();
+            if (b == null) return "";
+            b = Artwork.software(b);
+            float k = Math.min(1f, 720f / Math.max(b.getWidth(), b.getHeight()));
+            if (k < 1f) b = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * k)), Math.max(1, Math.round(b.getHeight() * k)), true);
+            ByteArrayOutputStream s = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.JPEG, 88, s);
+            return "data:image/jpeg;base64," + Base64.encodeToString(s.toByteArray(), Base64.NO_WRAP);
+        }
+
+        @JavascriptInterface
+        public void command(String what) {
+            runOnUiThread(() -> {
+                Player p = Player.get(MainActivity.this);
+                switch (what) {
+                    case "play": p.toggle(); break;
+                    case "next": p.next(); break;
+                    case "previous": p.previous(); break;
+                    case "like": p.like(); break;
+                    case "repeat": p.repeat(); break;
+                    case "output": OutputActivity.open(MainActivity.this); break;
+                    case "open": openPlayer(); break;
+                    case "access": openAccess(); break;
+                    case "info": openInfo(); break;
+                    case "widget": pinWidget(); break;
+                    default: break;
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void seek(float fraction) {
+            runOnUiThread(() -> Player.get(MainActivity.this).seek(fraction));
+        }
+
+        @JavascriptInterface
+        public String getTheme() {
+            return Theme.get(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setTheme(String theme) {
+            Theme.set(MainActivity.this, theme);
+            runOnUiThread(MainActivity.this::applyChrome);
+        }
+
+        @JavascriptInterface
+        public boolean isNight() {
+            return Theme.systemNight(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String getDynamicColors() {
+            DynamicColors.Result r = dynamicColors();
+            return r == null ? "" : r.json();
+        }
+
+        @JavascriptInterface
+        public String getSettings() {
+            try {
+                return new JSONObject().put("dim", Prefs.dim(MainActivity.this)).put("blur", Prefs.blur(MainActivity.this))
+                        .put("accent", Prefs.accent(MainActivity.this)).put("output", Prefs.output(MainActivity.this))
+                        .put("version", BuildConfig.VERSION_NAME).toString();
+            } catch (JSONException e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void setDim(int v) {
+            save(Prefs.of(MainActivity.this).edit().putInt("dim", Math.max(0, Math.min(100, v))));
+        }
+
+        @JavascriptInterface
+        public void setBlur(boolean on) {
+            save(Prefs.of(MainActivity.this).edit().putBoolean("blur", on));
+        }
+
+        @JavascriptInterface
+        public void setAccent(String a) {
+            if ("cover".equals(a) || a != null && COLOR.matcher(a).matches()) save(Prefs.of(MainActivity.this).edit().putString("accent", a));
+        }
+
+        @JavascriptInterface
+        public void setOutput(String o) {
+            if ("system".equals(o) || "bluetooth".equals(o) || "volume".equals(o)) Prefs.of(MainActivity.this).edit().putString("output", o).apply();
+        }
+
+        @JavascriptInterface
+        public String getFavorites() {
+            return Favorites.json(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void removeFavorite(String title, String artist) {
+            runOnUiThread(() -> {
+                Favorites.set(MainActivity.this, title, artist, false);
+                Player.get(MainActivity.this).changed();
+            });
+        }
+
+        @JavascriptInterface
+        public void playFavorite(String title, String artist) {
+            runOnUiThread(() -> search(title, artist));
+        }
+
+        @JavascriptInterface
+        public void sliderHaptic(int v, int min, int max, boolean percent) {
+            runOnUiThread(() -> SliderHaptics.perform(web, v, min, max, percent));
+        }
+    }
+
+    private void save(SharedPreferences.Editor e) {
+        e.apply();
+        runOnUiThread(() -> Player.get(this).changed());
+    }
+
+    // ---- Aperture
+
+    private boolean launch(Intent i) {
+        try {
+            startActivity(i);
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private void toast(String text) {
+        android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show();
+    }
+
+    private void openPlayer() {
+        String pkg = Player.get(this).packageName();
+        Intent i = pkg == null ? null : getPackageManager().getLaunchIntentForPackage(pkg);
+        if (i != null) launch(i);
+    }
+
+    /** La pagina di Android con l'interruttore di Wavely; se manca, l'elenco completo. */
+    private void openAccess() {
+        Intent one = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, new ComponentName(this, MusicListener.class).flattenToString());
+        if (!launch(one)) launch(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+    }
+
+    private void openInfo() {
+        launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+    }
+
+    private void pinWidget() {
+        AppWidgetManager m = AppWidgetManager.getInstance(this);
+        boolean ok = m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(this, MusicWidget.class), null, null);
+        if (!ok) toast("Tieni premuto sulla Home, scegli Widget e cerca Wavely");
+    }
+
+    private void search(String title, String artist) {
+        Intent i = new Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
+                .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/audio")
+                .putExtra(MediaStore.EXTRA_MEDIA_TITLE, title)
+                .putExtra(MediaStore.EXTRA_MEDIA_ARTIST, artist)
+                .putExtra(SearchManager.QUERY, (title + " " + artist).trim());
+        // Prima il player usato di recente (Metrolist sa cercare e avviare un brano), poi qualunque altro.
+        String last = Prefs.of(this).getString("lastPlayer", null);
+        if (last != null && launch(new Intent(i).setPackage(last))) return;
+        if (!launch(i)) toast("Nessun player installato può cercare questo brano");
+    }
+
+    // ---- Colori
+
+    /** Colori di finestra e barre di sistema secondo il tema scelto. */
+    private void applyChrome() {
+        boolean night = Theme.night(this);
+        int bg = night ? Theme.BG_DARK : Theme.BG_LIGHT;
+        String t = Theme.get(this);
+        if ("newspaper".equals(t)) bg = night ? Theme.PAPER_DARK : Theme.PAPER_LIGHT;
+        if ("futuristic".equals(t)) bg = Theme.FUTURE_BG;
+        if ("dynamic".equals(t)) {
+            DynamicColors.Result r = dynamicColors();
+            if (r != null) bg = r.bg;
+        }
+        Window w = getWindow();
+        w.setBackgroundDrawable(new ColorDrawable(bg));
+        w.setStatusBarColor(bg);
+        w.setNavigationBarColor(bg);
+        web.setBackgroundColor(bg);
+        WindowInsetsController c = w.getInsetsController();
+        if (c != null) {
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            c.setSystemBarsAppearance(night ? 0 : light, light);
+        }
+    }
+
+    private DynamicColors.Result dynamicColors() {
+        return DynamicColors.forDevice(Build.VERSION.SDK_INT, (group, tone) -> getResources().getColor(SYSTEM_COLORS[group][tone], getTheme()),
+                Theme.systemNight(this));
+    }
+
+    // Toni 0, 10, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 di ogni gruppo (stesso ordine di DynamicColors).
+    private static final int[][] SYSTEM_COLORS = {
+            {android.R.color.system_accent1_0, android.R.color.system_accent1_10, android.R.color.system_accent1_50,
+                    android.R.color.system_accent1_100, android.R.color.system_accent1_200, android.R.color.system_accent1_300,
+                    android.R.color.system_accent1_400, android.R.color.system_accent1_500, android.R.color.system_accent1_600,
+                    android.R.color.system_accent1_700, android.R.color.system_accent1_800, android.R.color.system_accent1_900,
+                    android.R.color.system_accent1_1000},
+            {android.R.color.system_accent2_0, android.R.color.system_accent2_10, android.R.color.system_accent2_50,
+                    android.R.color.system_accent2_100, android.R.color.system_accent2_200, android.R.color.system_accent2_300,
+                    android.R.color.system_accent2_400, android.R.color.system_accent2_500, android.R.color.system_accent2_600,
+                    android.R.color.system_accent2_700, android.R.color.system_accent2_800, android.R.color.system_accent2_900,
+                    android.R.color.system_accent2_1000},
+            {android.R.color.system_neutral1_0, android.R.color.system_neutral1_10, android.R.color.system_neutral1_50,
+                    android.R.color.system_neutral1_100, android.R.color.system_neutral1_200, android.R.color.system_neutral1_300,
+                    android.R.color.system_neutral1_400, android.R.color.system_neutral1_500, android.R.color.system_neutral1_600,
+                    android.R.color.system_neutral1_700, android.R.color.system_neutral1_800, android.R.color.system_neutral1_900,
+                    android.R.color.system_neutral1_1000},
+            {android.R.color.system_neutral2_0, android.R.color.system_neutral2_10, android.R.color.system_neutral2_50,
+                    android.R.color.system_neutral2_100, android.R.color.system_neutral2_200, android.R.color.system_neutral2_300,
+                    android.R.color.system_neutral2_400, android.R.color.system_neutral2_500, android.R.color.system_neutral2_600,
+                    android.R.color.system_neutral2_700, android.R.color.system_neutral2_800, android.R.color.system_neutral2_900,
+                    android.R.color.system_neutral2_1000},
+    };
+}

@@ -1,0 +1,214 @@
+package it.valori.wavely;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.View;
+import android.widget.RemoteViews;
+
+/** Il widget: copertina di sfondo, uscita audio, brano, barra con l'onda e comandi. */
+public class MusicWidget extends AppWidgetProvider {
+    private static final String ACTION = "it.valori.wavely.DO";
+    /** Fette toccabili della barra: Android non permette di trascinare dentro un widget. */
+    static final int ZONES = 30;
+    /** Margine laterale (dp) e misura della zona del pallino, come in res/layout e res/drawable/seek_*. */
+    private static final int SIDE = 22, HANDLE = 32, MAX = 10000;
+
+    // ---- Eventi
+
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        MusicListener.wake(c);
+        Player.get(c).start();
+        updateAll(c);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle options) {
+        update(c, m, id);
+    }
+
+    @Override
+    public void onReceive(Context c, Intent i) {
+        if (!ACTION.equals(i.getAction()) || i.getData() == null) {
+            super.onReceive(c, i);
+            return;
+        }
+        Player p = Player.get(c);
+        MusicListener.wake(c);
+        // Se il processo è appena ripartito il player va ritrovato prima di dargli il comando.
+        p.start();
+        String what = i.getData().getSchemeSpecificPart();
+        switch (what) {
+            case "play":
+                p.toggle();
+                break;
+            case "next":
+                p.next();
+                break;
+            case "previous":
+                p.previous();
+                break;
+            case "like":
+                p.like();
+                break;
+            case "repeat":
+                p.repeat();
+                break;
+            default:
+                if (what.startsWith("seek")) p.seek((Integer.parseInt(what.substring(4)) + .5f) / ZONES);
+                break;
+        }
+    }
+
+    // ---- Aggiornamento
+
+    private static int[] ids(Context c) {
+        return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, MusicWidget.class));
+    }
+
+    static boolean any(Context c) {
+        return ids(c).length > 0;
+    }
+
+    static void updateAll(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        for (int id : ids(c)) update(c, m, id);
+    }
+
+    private static void update(Context c, AppWidgetManager m, int id) {
+        int[] size = size(c, m, id);
+        m.updateAppWidget(id, build(c, size[0], size[1]));
+    }
+
+    /** Solo tempo e barra: un aggiornamento leggero, una volta al secondo. */
+    static void updateProgress(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        for (int id : ids(c)) {
+            int[] size = size(c, m, id);
+            RemoteViews v = new RemoteViews(c.getPackageName(), layout(size[1]));
+            progress(c, v, size[0]);
+            m.partiallyUpdateAppWidget(id, v);
+        }
+    }
+
+    /** Larghezza e altezza in dp: in verticale il launcher dà larghezza minima e altezza massima, in orizzontale il contrario. */
+    private static int[] size(Context c, AppWidgetManager m, int id) {
+        Bundle o = m.getAppWidgetOptions(id);
+        boolean land = c.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        int w = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+        int h = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        return new int[]{w > 0 ? w : 340, h > 0 ? h : 160};
+    }
+
+    static int layout(int heightDp) {
+        return heightDp < 148 ? R.layout.widget_low : R.layout.widget;
+    }
+
+    // ---- Disegno
+
+    private static Bitmap cached;
+    private static String cachedKey = "";
+
+    private static Bitmap background(Context c, int w, int h) {
+        Player p = Player.get(c);
+        float d = c.getResources().getDisplayMetrics().density;
+        String key = p.artVersion() + "/" + w + "x" + h + "/" + Prefs.dim(c) + "/" + Prefs.blur(c);
+        if (cached == null || !key.equals(cachedKey)) {
+            cached = Artwork.background(c, p.art(), Math.round(w * d), Math.round(h * d));
+            cachedKey = key;
+        }
+        return cached;
+    }
+
+    static RemoteViews build(Context c, int w, int h) {
+        Player p = Player.get(c);
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout(h));
+        boolean allowed = MusicListener.allowed(c), active = allowed && p.active();
+        v.setImageViewBitmap(R.id.cover, background(c, w, h));
+
+        Output out = p.output();
+        v.setTextViewText(R.id.output_name, out.name);
+        v.setImageViewResource(R.id.output_icon, out.icon);
+        v.setOnClickPendingIntent(R.id.output, PendingIntent.getActivity(c, 2,
+                new Intent(c, OutputActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+
+        String title = !allowed ? c.getString(R.string.needs_access) : !active ? c.getString(R.string.nothing_playing)
+                : p.artist().isEmpty() ? p.title() : p.title() + "  •  " + p.artist();
+        v.setTextViewText(R.id.title, title);
+
+        v.setImageViewResource(R.id.play, p.playing() ? R.drawable.ic_pause : R.drawable.ic_play);
+        click(c, v, R.id.play, "play");
+        click(c, v, R.id.previous, "previous");
+        click(c, v, R.id.next, "next");
+
+        boolean liked = active && p.liked();
+        v.setImageViewResource(R.id.like, liked ? R.drawable.ic_heart : R.drawable.ic_heart_line);
+        v.setFloat(R.id.like, "setAlpha", active ? 1f : .35f);
+        click(c, v, R.id.like, "like");
+
+        int mode = p.repeatMode();
+        boolean can = active && p.canRepeat();
+        v.setImageViewResource(R.id.repeat, mode == 1 ? R.drawable.ic_repeat_one : R.drawable.ic_repeat);
+        v.setFloat(R.id.repeat, "setAlpha", !can ? .25f : mode > 0 ? 1f : .5f);
+        click(c, v, R.id.repeat, "repeat");
+
+        ColorStateList accent = ColorStateList.valueOf(p.accent());
+        v.setColorStateList(R.id.line, "setProgressTintList", accent);
+        v.setColorStateList(R.id.dot, "setProgressTintList", accent);
+        v.setColorStateList(R.id.wave, "setIndeterminateTintList", accent);
+
+        v.removeAllViews(R.id.seek_zones);
+        if (active && p.canSeek()) {
+            for (int i = 0; i < ZONES; i++) {
+                RemoteViews z = new RemoteViews(c.getPackageName(), R.layout.widget_zone);
+                click(c, z, R.id.zone, "seek" + i);
+                v.addView(R.id.seek_zones, z);
+            }
+        }
+
+        // Il resto del widget apre il player; senza permesso o senza musica apre Wavely.
+        PendingIntent open = active ? p.opener() : null;
+        if (open == null) open = PendingIntent.getActivity(c, 3, new Intent(c, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        v.setOnClickPendingIntent(android.R.id.background, open);
+        progress(c, v, w);
+        return v;
+    }
+
+    private static void progress(Context c, RemoteViews v, int widthDp) {
+        Player p = Player.get(c);
+        long dur = p.duration(), pos = p.position();
+        boolean active = p.active();
+        float f = active && dur > 0 ? pos / (float) dur : 0;
+        // A livello zero Android non disegna la barra: si parte da 1 su 10000.
+        int at = Math.max(1, Math.round(f * MAX));
+        v.setProgressBar(R.id.line, MAX, at, false);
+        v.setProgressBar(R.id.ring, MAX, at, false);
+        v.setProgressBar(R.id.dot, MAX, at, false);
+        v.setProgressBar(R.id.rest, MAX, MAX - at, false);
+        v.setTextViewText(R.id.elapsed, active ? SessionRules.time(pos) : "");
+        v.setTextViewText(R.id.total, active && dur > 0 ? SessionRules.time(dur) : "");
+        // L'onda va dall'inizio della barra al centro del pallino, e solo mentre la musica suona.
+        float wave = HANDLE / 2f - 5 + (widthDp - 2 * SIDE - HANDLE) * f;
+        boolean show = p.playing() && wave > 26;
+        for (int id : new int[]{R.id.wave, R.id.wave_light}) {
+            v.setViewVisibility(id, show ? View.VISIBLE : View.INVISIBLE);
+            if (show) v.setViewLayoutWidth(id, wave, TypedValue.COMPLEX_UNIT_DIP);
+        }
+    }
+
+    private static void click(Context c, RemoteViews v, int id, String what) {
+        Intent i = new Intent(c, MusicWidget.class).setAction(ACTION).setData(Uri.fromParts("wavely", what, null));
+        v.setOnClickPendingIntent(id, PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+    }
+}
