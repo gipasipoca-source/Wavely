@@ -54,6 +54,7 @@ final class Player {
     private final MediaSessionManager sessions;
     private final AudioManager audio;
     private final List<MediaController> watched = new ArrayList<>();
+    private final List<String> seen = new ArrayList<>();
     private MediaController current;
     private MediaControllerCompat compat;
     private Listener listener;
@@ -63,6 +64,7 @@ final class Player {
     private String artKey = "";
     private Bitmap art;
     private int artVersion;
+    private String lastFix = "";
     private int coverAccent = Prefs.DEFAULT_ACCENT;
     private Output output;
 
@@ -154,10 +156,22 @@ final class Player {
     private void choose(List<MediaController> list) {
         for (MediaController c : watched) c.unregisterCallback(onController);
         watched.clear();
-        if (list != null) watched.addAll(list);
+        String chosen = Prefs.player(context);
+        seen.clear();
+        if (list != null) {
+            for (MediaController c : list) {
+                seen.add(c.getPackageName());
+                if (chosen.isEmpty() || chosen.equals(c.getPackageName())) watched.add(c);
+            }
+        }
         for (MediaController c : watched) c.registerCallback(onController, main);
         pick();
         changed();
+    }
+
+    /** I player con una sessione aperta adesso, anche quelli che non si seguono. */
+    List<String> open() {
+        return new ArrayList<>(seen);
     }
 
     /** Vince chi sta suonando; se nessuno suona resta quello di prima, altrimenti il più recente con un brano. */
@@ -230,6 +244,15 @@ final class Player {
             Prefs.of(context).edit().putString("lastPlayer", pkg).apply();
         }
         readArt();
+        if (active() && SessionRules.isMetrolist(packageName()) && likeAction() != null) {
+            // Il cuore è cambiato in Metrolist (o con un altro comando) e l'elenco non lo sa ancora.
+            Metrolist m = Metrolist.get(context);
+            boolean on = liked();
+            String now = title() + "\n" + artist() + "\n" + on;
+            // Una volta sola per brano e stato: se nell'elenco il titolo è scritto diversamente non si rilegge all'infinito.
+            if (m.synced() && on != m.has(title(), artist()) && !now.equals(lastFix)) m.toggled(title(), artist(), on);
+            lastFix = now;
+        }
         MusicWidget.updateAll(context);
         if (listener != null) listener.onPlayer();
         tick();
@@ -438,11 +461,13 @@ final class Player {
     // ---- Comandi
 
     void toggle() {
-        if (current == null) {
+        if (current == null && Prefs.player(context).isEmpty()) {
             // Nessun player aperto: il tasto play di Android riapre l'ultimo usato.
             for (int a : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
                 audio.dispatchMediaKeyEvent(new KeyEvent(a, KeyEvent.KEYCODE_MEDIA_PLAY));
             }
+        } else if (current == null) {
+            return;
         } else if (playing()) current.getTransportControls().pause();
         else current.getTransportControls().play();
     }
@@ -462,10 +487,10 @@ final class Player {
 
     /** L'intent che apre il player sul brano, o null. */
     PendingIntent opener() {
-        if (current == null) return null;
-        PendingIntent p = current.getSessionActivity();
+        PendingIntent p = current == null ? null : current.getSessionActivity();
         if (p != null) return p;
-        Intent i = context.getPackageManager().getLaunchIntentForPackage(current.getPackageName());
+        String pkg = current == null ? Prefs.player(context) : current.getPackageName();
+        Intent i = pkg.isEmpty() ? null : context.getPackageManager().getLaunchIntentForPackage(pkg);
         return i == null ? null : PendingIntent.getActivity(context, 1, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
@@ -483,11 +508,20 @@ final class Player {
         return m == null ? null : m.getRating(MediaMetadata.METADATA_KEY_USER_RATING);
     }
 
+    private int likeState(PlaybackState.CustomAction a) {
+        if (a == null) return -1;
+        String pkg = packageName();
+        return SessionRules.isMetrolist(pkg)
+                ? SessionRules.metrolistLike(Metrolist.iconName(context, pkg, a.getIcon()), a.getAction(), a.getName())
+                : SessionRules.likeState(a.getAction(), a.getName());
+    }
+
     /** Se il player dice com'è il brano vale quello che dice lui, altrimenti l'elenco di Wavely. */
     boolean liked() {
         PlaybackState.CustomAction a = likeAction();
-        int known = a == null ? -1 : SessionRules.likeState(a.getAction(), a.getName());
+        int known = likeState(a);
         if (known >= 0) return known == 1;
+        if (SessionRules.isMetrolist(packageName())) return Metrolist.get(context).has(title(), artist());
         Rating r = rating();
         if (r != null && r.isRated()) {
             if (r.getRatingStyle() == Rating.RATING_HEART) return r.hasHeart();
@@ -501,7 +535,8 @@ final class Player {
         boolean on = !liked();
         PlaybackState.CustomAction a = likeAction();
         int style = current.getRatingType();
-        if (a != null && SessionRules.likeState(a.getAction(), a.getName()) >= 0) {
+        boolean metrolist = SessionRules.isMetrolist(packageName());
+        if (a != null && (metrolist || likeState(a) >= 0)) {
             current.getTransportControls().sendCustomAction(a, a.getExtras());
         } else if (has(PlaybackState.ACTION_SET_RATING) && style == Rating.RATING_HEART) {
             current.getTransportControls().setRating(Rating.newHeartRating(on));
@@ -510,7 +545,8 @@ final class Player {
         } else if (a != null) {
             current.getTransportControls().sendCustomAction(a, a.getExtras());
         }
-        Favorites.set(context, title(), artist(), on);
+        if (metrolist) Metrolist.get(context).toggled(title(), artist(), on);
+        else Favorites.set(context, title(), artist(), packageName(), on);
         changed();
     }
 
@@ -526,7 +562,7 @@ final class Player {
     /** 0 spenta, 1 un brano, 2 tutti, 3 gruppo; -1 se il player non lo dice. */
     int repeatMode() {
         PlaybackState.CustomAction a = SessionRules.isMetrolist(packageName()) ? repeatAction() : null;
-        int label = a == null ? -1 : SessionRules.repeatFromLabel(a.getName());
+        int label = a == null ? -1 : SessionRules.metrolistRepeat(Metrolist.iconName(context, packageName(), a.getIcon()), a.getName());
         if (label >= 0) return label;
         try {
             return compat != null && compat.isSessionReady() ? compat.getRepeatMode() : -1;

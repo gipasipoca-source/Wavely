@@ -38,6 +38,29 @@ final class SessionRules {
         return ADD.matcher(text(action, name)).find() ? 0 : -1;
     }
 
+    /**
+     * Il cuore di Metrolist: 1 acceso, 0 spento, -1 sconosciuto. Prima l'icona del pulsante (uguale in ogni lingua),
+     * poi il testo, che nelle versioni precedenti è solo "Mi piace" quando il brano non è tra i preferiti.
+     */
+    static int metrolistLike(String icon, String action, CharSequence name) {
+        if (icon.contains("heart") || icon.contains("favorite")) {
+            return icon.contains("outline") || icon.contains("border") ? 0 : 1;
+        }
+        int s = likeState(action, name);
+        return s >= 0 ? s : text(null, name).matches("\\s*(like|mi piace)\\s*") ? 0 : -1;
+    }
+
+    /** La ripetizione di Metrolist dall'icona, poi dal testo: 0 spenta, 1 un brano, 2 tutti, -1 sconosciuta. */
+    static int metrolistRepeat(String icon, CharSequence name) {
+        if (icon.contains("repeat")) {
+            if (icon.contains("off")) return 0;
+            if (icon.contains("one")) return 1;
+            // "repeat" da solo era l'icona di ripetizione spenta nelle versioni precedenti.
+            return icon.equals("repeat") ? 0 : 2;
+        }
+        return repeatFromLabel(name);
+    }
+
     /** Metrolist scrive sul pulsante lo stato attuale (com.metrolist.music, anche nelle versioni di prova). */
     static boolean isMetrolist(String pkg) {
         return pkg != null && pkg.startsWith("com.metrolist.");

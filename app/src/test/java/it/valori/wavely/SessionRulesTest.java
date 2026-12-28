@@ -56,4 +56,19 @@ public class SessionRulesTest {
         assertEquals(2, SessionRules.repeatFromLabel("Ripeti coda"));
         assertTrue(SessionRules.isMetrolist("com.metrolist.music"));
     }
+
+    @Test
+    public void metrolistIcons() {
+        assertEquals(1, SessionRules.metrolistLike("ic_notification_heart", "TOGGLE_LIKE", "Aus Favoriten entfernen"));
+        assertEquals(0, SessionRules.metrolistLike("ic_notification_heart_outline", "TOGGLE_LIKE", "Zu Favoriten"));
+        assertEquals(0, SessionRules.metrolistLike("favorite_border", "TOGGLE_LIKE", "Mi piace"));
+        assertEquals(1, SessionRules.metrolistLike("favorite", "TOGGLE_LIKE", "Rimuovi mi piace"));
+        assertEquals(0, SessionRules.metrolistLike("", "TOGGLE_LIKE", "Mi piace"));
+        assertEquals(1, SessionRules.metrolistLike("", "TOGGLE_LIKE", "Rimuovi dai preferiti"));
+        assertEquals(0, SessionRules.metrolistRepeat("ic_notification_repeat_off", ""));
+        assertEquals(1, SessionRules.metrolistRepeat("ic_notification_repeat_one", ""));
+        assertEquals(2, SessionRules.metrolistRepeat("ic_notification_repeat", ""));
+        assertEquals(0, SessionRules.metrolistRepeat("repeat", ""));
+        assertEquals(2, SessionRules.metrolistRepeat("", "Ripeti coda"));
+    }
 }

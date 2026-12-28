@@ -37,13 +37,34 @@ final class Favorites {
         return find(load(c), title, artist) >= 0;
     }
 
-    static void set(Context c, String title, String artist, boolean on) {
+    /**
+     * Per la pagina: prima i "mi piace" letti da Metrolist (con "m"), poi quelli messi con gli altri player.
+     * I vecchi senza player sono di quando Wavely non leggeva l'elenco: dopo la prima lettura vale quello di Metrolist.
+     */
+    static String all(Context c) {
+        Metrolist m = Metrolist.get(c);
+        JSONArray out = new JSONArray(), mine = load(c);
+        try {
+            if (m.synced()) {
+                for (Metrolist.Song s : m.songs()) out.put(new JSONObject().put("t", s.title).put("a", s.artist).put("id", s.id).put("m", 1));
+            }
+            for (int i = 0; i < mine.length(); i++) {
+                JSONObject o = mine.optJSONObject(i);
+                if (o != null && (!m.synced() || !o.optString("p").isEmpty())) out.put(o);
+            }
+        } catch (JSONException e) {
+            return "[]";
+        }
+        return out.toString();
+    }
+
+    static void set(Context c, String title, String artist, String pkg, boolean on) {
         if (title.isEmpty()) return;
         JSONArray a = load(c), out = new JSONArray();
         int at = find(a, title, artist);
         if (on == at >= 0) return;
         try {
-            if (on) out.put(new JSONObject().put("t", title).put("a", artist));
+            if (on) out.put(new JSONObject().put("t", title).put("a", artist).put("p", pkg == null ? "" : pkg));
             for (int i = 0; i < a.length() && out.length() < MAX; i++) if (i != at) out.put(a.get(i));
         } catch (JSONException e) {
             return;
