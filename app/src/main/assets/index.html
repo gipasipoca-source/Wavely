@@ -223,6 +223,13 @@ ol li{margin-bottom:8px}
 .dot.add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #vNote{margin-top:14px;font-size:14px}
 #colBox{height:44px;margin:4px 0 18px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+#dlBar{height:10px;margin-top:16px;border-radius:5px;background:var(--track);overflow:hidden}
+#dlBar i{display:block;height:100%;width:0;border-radius:5px;background:var(--accent);transition:width .2s}
+#updNotes{margin-top:12px;white-space:pre-line;font-size:14px}
+#updMsg{margin-top:12px;font-size:14px}
+#updMsg.bad{color:var(--low)}
+#nDot{position:absolute;top:0;right:-7px;width:9px;height:9px;border-radius:50%;background:var(--low)}
+#nDet{position:relative}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wave animate{display:none}}
 </style>
@@ -233,7 +240,7 @@ ol li{margin-bottom:8px}
 <section class="on" id="t-player">
   <div class="card pad" id="access" hidden>
     <h3>Collega la tua musica</h3>
-    <p>Per vedere e comandare il brano in ascolto, Android chiede di dare a Wavely l’accesso alle notifiche. Wavely guarda solo quella del player musicale e non ha accesso a Internet.</p>
+    <p>Per vedere e comandare il brano in ascolto, Android chiede di dare a Wavely l’accesso alle notifiche. Wavely guarda solo quella del player musicale e non manda niente fuori dal telefono.</p>
     <button class="btn" data-do="access">Consenti l’accesso</button>
     <div class="gap" id="blocked">
       <p>L’interruttore è grigio o compare «Impostazione con limitazioni»?</p>
@@ -355,6 +362,14 @@ ol li{margin-bottom:8px}
     <div class="row"><span>Versione</span><b id="ver"></b></div>
   </div>
   <button class="btn sec" data-do="access">Gestisci l’accesso</button>
+  <h2 style="margin-top:14px">Aggiornamenti</h2>
+  <div class="card pad">
+    <p id="updSt" role="status"></p>
+    <button class="btn" id="updGo">Cerca aggiornamenti</button>
+    <div class="lab gap"><span>Controllo all’apertura</span></div>
+    <div class="seg full" id="updAuto" style="margin-bottom:0"><button data-v="0">Spento</button><button data-v="1">Acceso</button></div>
+    <p style="margin-top:14px">Wavely usa Internet solo per chiedere a GitHub se c’è una versione nuova e scaricarla.</p>
+  </div>
 </section>
 
 <nav>
@@ -362,7 +377,7 @@ ol li{margin-bottom:8px}
   <button data-tab="widget" data-title="Widget"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M7 14h4M15 14h2"/></svg><span>Widget</span></button>
   <button data-tab="visualizer" data-title="Visualizer"><svg viewBox="0 0 24 24"><path d="M4 14v-4M8 17V7M12 20V4M16 16V8M20 14v-4"/></svg><span>Visualizer</span></button>
   <button data-tab="ascolti" data-title="Ascolti"><svg viewBox="0 0 24 24"><path d="M5.5 19v-5M12 19V5M18.5 19v-8.5"/></svg><span>Ascolti</span></button>
-  <button data-tab="dettagli" data-title="Dettagli"><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg><span>Dettagli</span></button>
+  <button data-tab="dettagli" data-title="Dettagli"><span id="nDet"><i id="nDot" hidden></i><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg></span><span>Dettagli</span></button>
 </nav>
 <div class="ov" id="pick" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pickT" tabindex="-1">
   <h3 id="pickT">Quale player seguire</h3>
@@ -377,6 +392,14 @@ ol li{margin-bottom:8px}
   <button class="btn sec" id="sleepEnd">Pausa a fine brano</button>
   <button class="btn sec" id="sleepOff">Spegni il timer</button>
   <button class="btn sec" data-close>Chiudi</button>
+</div></div>
+<div class="ov" id="upd" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="updT" tabindex="-1">
+  <h3 id="updT"></h3>
+  <div class="dbody"><p id="updSub"></p><p id="updNotes"></p><p id="updMsg" role="status"></p>
+    <div id="dlBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Scaricamento"><i id="dlFill"></i></div></div>
+  <button class="btn" id="updA"></button>
+  <button class="btn sec" id="updB"></button>
+  <button class="btn sec" id="updC">Apri la pagina su GitHub</button>
 </div></div>
 <div class="ov" id="wipeD" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="wipeT" tabindex="-1">
   <h3 id="wipeT">Cancellare tutti gli ascolti?</h3>
@@ -803,6 +826,68 @@ window.visualChanged = (function(){
     try { var o = JSON.parse(call('getVisual') || '{}'); for (var k in o) V[k] = o[k]; } catch (e) {}
     draw();
   };
+})();
+
+// ---- Aggiornamenti: stato e azioni passano da Java (Updates, Installer)
+window.updateChanged = (function(){
+  var U = {status: 'none', auto: true, dl: {s: 'idle'}};
+  var ERR = {
+    network: 'La connessione si è interrotta. Controlla la rete e riprova.',
+    space: 'Non c’è abbastanza spazio sul telefono.',
+    rate: 'GitHub ha ricevuto troppe richieste. Riprova fra un’ora.',
+    missing: 'In questa versione manca il file da scaricare. Riprova più tardi.',
+    corrupt: 'Il file scaricato è rovinato. Riprova.',
+    old: 'Il file scaricato non è più recente della versione che hai.',
+    signature: 'Il file scaricato non ha la firma di Wavely, quindi non lo installo.',
+    other: 'Qualcosa non ha funzionato. Riprova.'
+  };
+  function go(what){ call('updateDo', what); }
+  function button(id, text, what){
+    var b = el(id);
+    b.hidden = !text;
+    b.textContent = text ? T(text) : '';
+    b.onclick = function(){ if (what) go(what); if (!what || what === 'cancel') closeDlg(); };
+  }
+  function draw(){
+    var d = U.dl || {s: 'idle'}, s = d.s, title = 'C’è una versione nuova', sub = 'Wavely ' + (U.latest || ''), notes = '', msg = '';
+    el('updSt').textContent = T(U.status === 'checking' ? 'Cerco…' : U.status === 'error' ? 'Non riesco a controllare. Verifica la connessione e riprova.'
+      : U.available ? 'C’è una versione nuova' : U.status === 'uptodate' ? 'Wavely è aggiornata.' : 'Non ho ancora controllato.') + (U.available && U.status === 'available' ? ': ' + U.latest : '');
+    el('updGo').textContent = T(U.available ? 'Aggiorna Wavely' : 'Cerca aggiornamenti');
+    el('updGo').disabled = U.status === 'checking';
+    el('nDot').hidden = !U.available;
+    all('#updAuto button', function(b){ var on = (b.dataset.v === '1') === !!U.auto; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    button('updB', 'Più tardi', '');
+    if (s === 'downloading'){ msg = T('Scarico l’aggiornamento') + ': ' + d.pct + '%'; button('updA'); button('updB', 'Annulla', 'cancel'); }
+    else if (s === 'ready'){ msg = T('Scaricato. Android ti chiede conferma prima di installarlo.'); button('updA', 'Installa', 'install'); }
+    else if (s === 'perm'){ title = 'Serve un permesso'; msg = T('Permetti a Wavely di installare app, poi torna qui: l’aggiornamento è già scaricato.'); button('updA', 'Apri le impostazioni', 'settings'); }
+    else if (s === 'error'){ title = 'Aggiornamento non riuscito'; msg = T(ERR[d.err] || ERR.other); button('updA', 'Riprova', 'start'); button('updB', 'Chiudi', 'cancel'); }
+    else if (U.apk){ notes = U.notes || ''; button('updA', 'Scarica e installa', 'start'); }
+    else { msg = T(ERR.missing); button('updA'); }
+    el('updT').textContent = T(title);
+    el('updSub').textContent = sub;
+    el('updNotes').textContent = notes;
+    el('updNotes').hidden = !notes;
+    el('updMsg').textContent = msg;
+    el('updMsg').className = s === 'error' || !U.apk ? 'bad' : '';
+    el('dlBar').hidden = s !== 'downloading';
+    el('dlFill').style.width = (d.pct || 0) + '%';
+    el('dlBar').setAttribute('aria-valuenow', d.pct || 0);
+    el('updC').hidden = !(s === 'error' && d.fails > 1) && !(s === 'idle' && !U.apk);
+  }
+  el('updC').onclick = function(){ go('page'); };
+  el('updGo').onclick = function(){ if (U.available) openDlg('upd', this); else go('check'); };
+  all('#updAuto button', function(b){ b.onclick = function(){ U.auto = b.dataset.v === '1'; call('setAutoUpdates', U.auto); draw(); }; });
+  function change(o){
+    U = o;
+    draw();
+    // Appena installata la versione nuova non c'è più niente da mostrare.
+    if (!U.available && !el('upd').hidden) closeDlg();
+    var busy = false;
+    all('.ov', function(x){ if (!x.hidden) busy = true; });
+    if (U.notice && !busy){ call('updateSeen'); U.notice = false; openDlg('upd', null); }
+  }
+  try { var first = JSON.parse(call('getUpdates') || 'null'); if (first) change(first); else draw(); } catch (e) { draw(); }
+  return change;
 })();
 
 // ---- Impostazioni

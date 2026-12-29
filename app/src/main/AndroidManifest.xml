@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Nessun permesso di rete: l'app non può inviare dati fuori dal telefono. -->
+    <!-- Rete: solo per chiedere a GitHub se c'è una versione nuova e scaricarla. Non si manda nessun dato. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Installare l'aggiornamento scaricato: Android chiede comunque conferma ogni volta -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- "Dispositivi nelle vicinanze": serve solo per passare la musica dalle cuffie al telefono e viceversa, si chiede al primo passaggio -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission
@@ -68,6 +71,13 @@
                 android:name="android.service.notification.default_filter_types"
                 android:value="ongoing" />
         </service>
+
+        <!-- Passa l'APK scaricato all'installatore di Android, in sola lettura e solo a lui -->
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="${applicationId}.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <receiver
             android:name=".MusicWidget"
