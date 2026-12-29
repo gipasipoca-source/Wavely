@@ -10,6 +10,7 @@ Lo stile e i temi sono quelli di [Voltly](https://github.com/gipasipoca-source/V
 - Uscita audio: un pannello con il volume e i dispositivi collegati. Per passare la musica da uno all'altro serve Android 14 e il permesso «Dispositivi nelle vicinanze», chiesto al primo passaggio.
 - Ascolti: minuti, artisti e brani più ascoltati per settimana e mese, e cronologia. I dati restano sul telefono, fuori anche dal backup su Google.
 - Timer: pausa dopo un tempo scelto o a fine brano.
+- Visualizer: barre, punti, onda o linea in fondo allo schermo, sopra le altre app, mentre suona la musica. Colore dalla copertina, uno solo o più colori. Legge il suono riprodotto dal telefono (`android.media.audiofx.Visualizer`), non il microfono: Android chiede però il permesso «Microfono», oltre a «Mostra sopra le altre app». I tocchi passano all'app sotto.
 - Scelta del player da seguire, oppure automatico.
 - Nessun permesso di rete. Serve l'accesso alle notifiche: è l'unico modo che Android dà per conoscere il brano di altre app.
 - Android 12 o successivo.
@@ -17,6 +18,7 @@ Lo stile e i temi sono quelli di [Voltly](https://github.com/gipasipoca-source/V
 ## Com'è fatta
 - `Player`: segue le sessioni multimediali e manda i comandi. `SessionRules`: regole pure, con le prove.
 - `ListenClock` e `Listens`: misurano e conservano gli ascolti. `SleepTimer`: il timer.
+- `Visual`: la finestra e la lettura del suono. `Spectrum`: dal suono alle barre. `VisualView`: il disegno. `VisualStyle`: le impostazioni.
 - `MusicWidget`: il widget (`res/layout/widget.xml`, `widget_low.xml` per le altezze piccole).
 - `OutputActivity`: il pannello dell'uscita audio. `OutputSwitch`: il passaggio da un dispositivo all'altro con `MediaRouter2`.
 - `MainActivity` e `assets/index.html`: l'app, una pagina in un WebView come in Voltly.

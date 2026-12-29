@@ -118,6 +118,7 @@ final class Player {
             screenOn = Intent.ACTION_SCREEN_ON.equals(i.getAction());
             if (screenOn) changed();
             else tick();
+            Visual.get(context).update();
         }
     };
 
@@ -262,6 +263,7 @@ final class Player {
         listen();
         SleepTimer.check(context);
         readArt();
+        Visual.get(context).update();
         MusicWidget.updateAll(context);
         if (listener != null) listener.onPlayer();
         tick();
@@ -429,6 +431,20 @@ final class Player {
     private boolean sounding() {
         PlaybackState s = current == null ? null : current.getPlaybackState();
         return s != null && s.getState() == PlaybackState.STATE_PLAYING;
+    }
+
+    /** La musica esce da questo telefono (o dalle sue cuffie) e lo schermo è acceso. */
+    boolean audible() {
+        return screenOn && playing() && (current.getPlaybackInfo() == null
+                || current.getPlaybackInfo().getPlaybackType() == MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL);
+    }
+
+    boolean screenOn() {
+        return screenOn;
+    }
+
+    int coverColor() {
+        return coverAccent;
     }
 
     /** Quanto manca alla fine del brano in ms, alla velocità attuale; -1 se è in pausa o non si sa. */

@@ -9,6 +9,13 @@
     <uses-feature
         android:name="android.hardware.bluetooth"
         android:required="false" />
+    <!-- Visualizer: Android chiede il permesso "Microfono" anche solo per leggere il suono riprodotto dal telefono -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
     <queries>
         <!-- Nome e apertura dei player musicali -->
         <intent>

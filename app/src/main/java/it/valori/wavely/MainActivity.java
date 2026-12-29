@@ -1,5 +1,6 @@
 package it.valori.wavely;
 
+import android.Manifest;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
@@ -38,6 +39,7 @@ import java.util.regex.Pattern;
 /** La schermata: come in Voltly è una pagina inclusa nell'app, con un ponte verso Java. Nessuna pagina esterna viene mai aperta qui. */
 public class MainActivity extends Activity implements Player.Listener {
     private static final Pattern COLOR = Pattern.compile("#[0-9a-f]{6}");
+    private static final int HEAR = 1;
     private static long lastCrash = -60000;
     private WebView web;
     private boolean visible;
@@ -87,7 +89,9 @@ public class MainActivity extends Activity implements Player.Listener {
         p.setListener(this);
         MusicListener.wake(this);
         p.start();
+        Visual.get(this).update();
         onPlayer();
+        js("window.visualChanged && visualChanged()");
     }
 
     @Override
@@ -141,7 +145,7 @@ public class MainActivity extends Activity implements Player.Listener {
                     .put("output", p.output().name).put("outKind", p.output().kind)
                     .put("accent", String.format("#%06x", p.accent() & 0xFFFFFF)).put("art", p.artVersion())
                     .put("chosen", Prefs.player(this)).put("chosenName", label(Prefs.player(this)))
-                    .put("sleep", SleepTimer.left(this)).put("widgets", MusicWidget.any(this));
+                    .put("visual", Visual.get(this).state()).put("sleep", SleepTimer.left(this)).put("widgets", MusicWidget.any(this));
         } catch (JSONException e) {
             return "{}";
         }
@@ -183,6 +187,8 @@ public class MainActivity extends Activity implements Player.Listener {
                     case "access": openAccess(); break;
                     case "info": openInfo(); break;
                     case "widget": pinWidget(); break;
+                    case "hear": askHear(); break;
+                    case "draw": openDraw(); break;
                     default: break;
                 }
             });
@@ -239,6 +245,28 @@ public class MainActivity extends Activity implements Player.Listener {
         @JavascriptInterface
         public void setAccent(String a) {
             if ("cover".equals(a) || a != null && COLOR.matcher(a).matches()) save(Prefs.of(MainActivity.this).edit().putString("accent", a));
+        }
+
+        /** Come si presenta il visualizer (vedi VisualStyle), con i permessi già dati. */
+        @JavascriptInterface
+        public String getVisual() {
+            try {
+                return new JSONObject(onMain(() -> Visual.get(MainActivity.this).style().json(), "{}"))
+                        .put("hear", Visual.canHear(MainActivity.this)).put("draw", Visual.canDraw(MainActivity.this)).toString();
+            } catch (JSONException e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public String getVisualState() {
+            return onMain(() -> Visual.get(MainActivity.this).state(), "");
+        }
+
+        @JavascriptInterface
+        public void setVisual(String json) {
+            VisualStyle s = VisualStyle.parse(json == null ? "" : json);
+            runOnUiThread(() -> Visual.get(MainActivity.this).style(s));
         }
 
         /** Minuti di attesa prima della pausa; 0 per la fine del brano, -1 per spegnere il timer. */
@@ -334,6 +362,27 @@ public class MainActivity extends Activity implements Player.Listener {
 
     private void openInfo() {
         launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+    }
+
+    /** Android chiama "Microfono" anche il permesso di leggere il suono riprodotto. Se non lo chiede più, si apre la sua pagina. */
+    private void askHear() {
+        if (!Visual.canHear(this)) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, HEAR);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        if (code != HEAR || results.length == 0) return;
+        if (!Visual.canHear(this) && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+            toast("Apri Autorizzazioni, poi Microfono, e consentilo");
+            openInfo();
+        }
+        Visual.get(this).update();
+        js("window.visualChanged && visualChanged()");
+    }
+
+    private void openDraw() {
+        if (!launch(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", getPackageName(), null))))
+            launch(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
     }
 
     private void pinWidget() {
