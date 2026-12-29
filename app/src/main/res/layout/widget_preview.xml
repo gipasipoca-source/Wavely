@@ -112,6 +112,21 @@
                 android:indeterminateTint="#FF2FC8FF"
                 android:visibility="visible" />
             <ProgressBar
+                android:id="@+id/wave_second"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="90dp"
+                android:layout_height="15dp"
+                android:layout_gravity="bottom|left"
+                android:layout_marginLeft="5dp"
+                android:layout_marginBottom="17dp"
+                android:importantForAccessibility="no"
+                android:indeterminate="true"
+                android:indeterminateDrawable="@drawable/wave_second"
+                android:maxHeight="15dp"
+                android:minHeight="15dp"
+                android:indeterminateTint="#FF7DFFF0"
+                android:visibility="visible" />
+            <ProgressBar
                 android:id="@+id/wave_light"
                 style="@android:style/Widget.ProgressBar.Horizontal"
                 android:layout_width="90dp"
@@ -124,6 +139,7 @@
                 android:indeterminateDrawable="@drawable/wave_light"
                 android:maxHeight="15dp"
                 android:minHeight="15dp"
+                android:indeterminateTint="#FFADF7FF"
                 android:visibility="visible" />
             <ProgressBar
                 android:id="@+id/line"

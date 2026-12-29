@@ -11,6 +11,7 @@ import android.content.res.Configuration;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
 import android.hardware.input.InputManager;
+import android.media.AudioManager;
 import android.media.audiofx.AudioEffect;
 import android.media.audiofx.Visualizer;
 import android.os.Handler;
@@ -43,8 +44,14 @@ final class Visual {
         return instance;
     }
 
+    /** Ogni quanti disegni si guardano il volume e la schermata di blocco. */
+    private static final int LOOK = 8;
+
     private final Context context, windows;
-    private final WindowManager manager;
+    /** Dove sta la finestra adesso: sopra le app, o sopra la schermata di blocco se "over" non è null. */
+    private Context host;
+    private LockScreen over;
+    private final AudioManager audio;
     private final Handler main = new Handler(Looper.getMainLooper());
     private VisualStyle style;
     private VisualView view;
@@ -55,12 +62,15 @@ final class Visual {
     private int playerSession, sourceSession;
     private long lastSound, lastFrame, lastTry;
     private boolean wanted, looping, heard;
+    private float gain, gainTo;
+    private int frames;
 
     private Visual(Context c) {
         context = c;
         Display d = c.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
         windows = c.createWindowContext(d, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
-        manager = windows.getSystemService(WindowManager.class);
+        host = windows;
+        audio = c.getSystemService(AudioManager.class);
         style = VisualStyle.of(c);
         IntentFilter f = new IntentFilter(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION);
         f.addAction(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION);
@@ -132,37 +142,65 @@ final class Visual {
         }
         wanted = show;
         if (show && view == null) open();
+        move();
         if (view == null) return;
-        view.style(style, p.coverColor());
+        view.style(style, p.coverColor(), p.coverMany());
         if (!style.on || !canDraw(context) || !p.screenOn()) close();
         else loop();
     }
 
+    private WindowManager manager() {
+        return host.getSystemService(WindowManager.class);
+    }
+
+    private LockScreen lock() {
+        return style.lock ? LockScreen.over(context) : null;
+    }
+
+    /** Telefono bloccato o sbloccato: la finestra passa dall'altra parte senza interrompere l'ascolto. */
+    private void move() {
+        if (view == null || lock() == over) return;
+        remove();
+        attach();
+        if (view == null) close();
+    }
+
     private void open() {
-        VisualView v = new VisualView(windows);
+        attach();
+        if (view == null) return;
+        spectrum = new Spectrum(style.count);
+        volume();
+        gain = gainTo;
+    }
+
+    private void attach() {
+        over = lock();
+        host = over == null ? windows : over;
+        VisualView v = new VisualView(host);
         try {
-            manager.addView(v, params());
+            manager().addView(v, params());
         } catch (RuntimeException e) {
             // Permesso tolto in questo momento, o finestre vietate dal telefono.
             return;
         }
         view = v;
-        spectrum = new Spectrum(style.count);
+        Player p = Player.get(context);
+        view.style(style, p.coverColor(), p.coverMany());
     }
 
     private void place() {
         try {
-            manager.updateViewLayout(view, params());
+            manager().updateViewLayout(view, params());
         } catch (RuntimeException e) {
             close();
         }
     }
 
     private WindowManager.LayoutParams params() {
-        float d = windows.getResources().getDisplayMetrics().density;
+        float d = host.getResources().getDisplayMetrics().density;
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(
-                Math.round(manager.getMaximumWindowMetrics().getBounds().width() * style.width / 100f), Math.round(style.height * d),
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                Math.round(manager().getMaximumWindowMetrics().getBounds().width() * style.width / 100f), Math.round(style.height * d),
+                over == null ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
                         | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT);
@@ -180,9 +218,13 @@ final class Visual {
         main.removeCallbacks(frame);
         looping = false;
         silence();
+        remove();
+    }
+
+    private void remove() {
         if (view != null) {
             try {
-                manager.removeViewImmediate(view);
+                manager().removeViewImmediate(view);
             } catch (RuntimeException e) {
                 // già tolta da Android
             }
@@ -191,6 +233,12 @@ final class Visual {
     }
 
     // ---- Suono
+
+    /** Il volume impostato sul telefono (con le cuffie, il loro). Se è fisso conta come massimo. */
+    private void volume() {
+        gainTo = audio.isVolumeFixed() ? 1 : audio.isStreamMute(AudioManager.STREAM_MUSIC) ? 0 : VisualStyle.gain(
+                audio.getStreamVolume(AudioManager.STREAM_MUSIC), audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+    }
 
     private void listen(int session) {
         silence();
@@ -231,6 +279,11 @@ final class Visual {
         public void run() {
             if (view == null) return;
             long now = SystemClock.elapsedRealtime();
+            if (frames++ % LOOK == 0) {
+                volume();
+                move();
+                if (view == null) return;
+            }
             float dt = Math.min(.1f, (now - lastFrame) / 1000f);
             lastFrame = now;
             if (wanted) hear(now, dt);
@@ -238,7 +291,8 @@ final class Visual {
                 close();
                 return;
             }
-            view.level(spectrum.level());
+            gain += (gainTo - gain) * Math.min(1, dt * 8);
+            view.level(spectrum.level(), gain);
             main.postDelayed(this, FRAME);
         }
     };
@@ -263,4 +317,5 @@ final class Visual {
             // Prima tutto il suono del telefono, poi solo quello del player; a turno, finché uno dei due risponde.
             listen(sourceSession == 0 && playerSession > 0 ? playerSession : 0);
         }
-    }}
+    }
+}

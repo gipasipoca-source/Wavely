@@ -71,25 +71,4 @@ final class Artwork {
         }
         return x;
     }
-
-    /** Il colore più vivo della copertina, abbastanza chiaro da vedersi sullo sfondo scuro. */
-    static int accent(Bitmap art) {
-        if (art == null) return Prefs.DEFAULT_ACCENT;
-        Bitmap s = software(Bitmap.createScaledBitmap(software(art), 24, 24, true));
-        float[] hsv = new float[3], sum = new float[12], weight = new float[12];
-        for (int y = 0; y < s.getHeight(); y++) {
-            for (int x = 0; x < s.getWidth(); x++) {
-                Color.colorToHSV(s.getPixel(x, y), hsv);
-                float w = hsv[1] * hsv[1] * hsv[2];
-                int i = Math.min(11, (int) (hsv[0] / 30f));
-                weight[i] += w;
-                sum[i] += w * hsv[0];
-            }
-        }
-        int best = 0;
-        for (int i = 1; i < 12; i++) if (weight[i] > weight[best]) best = i;
-        // Copertina in bianco e nero: resta il colore di partenza.
-        if (weight[best] < 2f) return Prefs.DEFAULT_ACCENT;
-        return Color.HSVToColor(new float[]{sum[best] / weight[best], .72f, 1f});
-    }
 }

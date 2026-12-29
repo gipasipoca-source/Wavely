@@ -13,15 +13,17 @@ final class VisualStyle {
     static final int MAX_COLORS = 6;
 
     boolean on;
+    /** Anche sopra la schermata di blocco (serve LockScreen). */
+    boolean lock;
     /** "bars", "dots", "wave" o "line". */
     String shape = "bars";
-    /** "cover", "one" o "many". */
+    /** "cover", "covers" (più colori della copertina), "one" o "many". */
     String color = "cover";
     int one = 0xFF2FC8FF;
     int[] many = {0xFF2FC8FF, 0xFFA98BFF, 0xFFFF5C8A};
     /** Più colori: vero se sfumano uno nell'altro, falso se si alternano barra per barra. */
     boolean blend = true;
-    /** Altezza e distanza dal fondo in dp, larghezza e opacità in percentuale. */
+    /** Altezza (con il volume al massimo) e distanza dal fondo in dp, larghezza e opacità in percentuale. */
     int height = 90, bottom = 0, width = 100, opacity = 70, count = 40;
 
     static VisualStyle of(Context c) {
@@ -37,8 +39,9 @@ final class VisualStyle {
             return v;
         }
         v.on = o.optBoolean("on", false);
+        v.lock = o.optBoolean("lock", false);
         v.shape = pick(o.optString("shape"), v.shape, "bars", "dots", "wave", "line");
-        v.color = pick(o.optString("color"), v.color, "cover", "one", "many");
+        v.color = pick(o.optString("color"), v.color, "cover", "covers", "one", "many");
         v.one = color(o.optString("one"), v.one);
         JSONArray a = o.optJSONArray("many");
         if (a != null && a.length() >= 2) {
@@ -58,7 +61,7 @@ final class VisualStyle {
         try {
             JSONArray a = new JSONArray();
             for (int c : many) a.put(hex(c));
-            return new JSONObject().put("on", on).put("shape", shape).put("color", color).put("one", hex(one)).put("many", a)
+            return new JSONObject().put("on", on).put("lock", lock).put("shape", shape).put("color", color).put("one", hex(one)).put("many", a)
                     .put("blend", blend).put("height", height).put("bottom", bottom).put("width", width).put("opacity", opacity)
                     .put("count", count).toString();
         } catch (JSONException e) {
@@ -67,8 +70,8 @@ final class VisualStyle {
     }
 
     /** I colori da usare: uno solo, o più d'uno da sinistra a destra. */
-    int[] colors(int cover) {
-        return "many".equals(color) ? many : new int[]{"one".equals(color) ? one : cover};
+    int[] colors(int cover, int[] covers) {
+        return "many".equals(color) ? many : "covers".equals(color) ? covers : new int[]{"one".equals(color) ? one : cover};
     }
 
     /** Il colore a "at" (0-1) lungo la sfumatura. */
@@ -83,6 +86,11 @@ final class VisualStyle {
             r = r << 8 | Math.round(a + (b - a) * f);
         }
         return r;
+    }
+
+    /** Quanta parte dell'altezza si usa: cresce con il volume; appena si sente qualcosa le barre si vedono già. */
+    static float gain(int volume, int max) {
+        return volume <= 0 || max <= 0 ? 0 : .15f + .85f * Math.min(1, (float) volume / max);
     }
 
     private static String pick(String s, String otherwise, String... allowed) {

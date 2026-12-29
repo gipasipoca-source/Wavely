@@ -27,6 +27,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -172,6 +173,12 @@ public class MainActivity extends Activity implements Player.Listener {
 
     // ---- Dati per la pagina
 
+    private static JSONArray waves(int accent) {
+        JSONArray a = new JSONArray();
+        for (int c : Vivid.waves(accent)) a.put(String.format("#%06x%02x", c & 0xFFFFFF, c >>> 24));
+        return a;
+    }
+
     private String state() {
         Player p = Player.get(this);
         JSONObject o = new JSONObject();
@@ -182,6 +189,7 @@ public class MainActivity extends Activity implements Player.Listener {
                     .put("liked", p.active() && p.liked()).put("canRepeat", p.canRepeat()).put("repeat", p.repeatMode())
                     .put("output", p.output().name).put("outKind", p.output().kind)
                     .put("accent", String.format("#%06x", p.accent() & 0xFFFFFF)).put("art", p.artVersion())
+                    .put("waves", waves(p.accent()))
                     .put("chosen", Prefs.player(this)).put("chosenName", label(Prefs.player(this)))
                     .put("visual", Visual.get(this).state()).put("sleep", SleepTimer.left(this)).put("widgets", MusicWidget.any(this));
         } catch (JSONException e) {
@@ -227,6 +235,7 @@ public class MainActivity extends Activity implements Player.Listener {
                     case "widget": pinWidget(); break;
                     case "hear": askHear(); break;
                     case "draw": openDraw(); break;
+                    case "lock": launch(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); break;
                     default: break;
                 }
             });
@@ -355,7 +364,8 @@ public class MainActivity extends Activity implements Player.Listener {
         public String getVisual() {
             try {
                 return new JSONObject(onMain(() -> Visual.get(MainActivity.this).style().json(), "{}"))
-                        .put("hear", Visual.canHear(MainActivity.this)).put("draw", Visual.canDraw(MainActivity.this)).toString();
+                        .put("hear", Visual.canHear(MainActivity.this)).put("draw", Visual.canDraw(MainActivity.this))
+                        .put("lockOk", LockScreen.allowed(MainActivity.this)).toString();
             } catch (JSONException e) {
                 return "{}";
             }

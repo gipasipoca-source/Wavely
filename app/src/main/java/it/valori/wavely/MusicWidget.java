@@ -171,7 +171,8 @@ public class MusicWidget extends AppWidgetProvider {
         ColorStateList accent = ColorStateList.valueOf(p.accent());
         v.setColorStateList(R.id.line, "setProgressTintList", accent);
         v.setColorStateList(R.id.dot, "setProgressTintList", accent);
-        v.setColorStateList(R.id.wave, "setIndeterminateTintList", accent);
+        int[] waves = Vivid.waves(p.accent()), layers = {R.id.wave, R.id.wave_second, R.id.wave_light};
+        for (int i = 0; i < 3; i++) v.setColorStateList(layers[i], "setIndeterminateTintList", ColorStateList.valueOf(waves[i]));
 
         v.removeAllViews(R.id.seek_zones);
         if (active && p.canSeek()) {
@@ -211,7 +212,7 @@ public class MusicWidget extends AppWidgetProvider {
         // L'onda va dall'inizio della barra al centro del pallino, e solo mentre la musica suona.
         float wave = HANDLE / 2f - 5 + (widthDp - 2 * SIDE - HANDLE) * f;
         boolean show = p.playing() && wave > 26;
-        for (int id : new int[]{R.id.wave, R.id.wave_light}) {
+        for (int id : new int[]{R.id.wave, R.id.wave_second, R.id.wave_light}) {
             v.setViewVisibility(id, show ? View.VISIBLE : View.INVISIBLE);
             if (show) v.setViewLayoutWidth(id, wave, TypedValue.COMPLEX_UNIT_DIP);
         }

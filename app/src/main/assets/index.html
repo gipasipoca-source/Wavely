@@ -83,6 +83,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 .seg button{border:0;border-radius:17px;padding:7px 16px;background:none;color:var(--muted);font:600 13px system-ui,sans-serif}
 .seg.full{width:100%}
 .seg.full button{flex:1;padding:9px 4px}
+#vColor{display:grid;grid-template-columns:1fr 1fr}
 .seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.14)}
 #themeSeg,#langSeg{flex-wrap:wrap}
 #themeSeg button,#langSeg button{flex:1 1 30%;white-space:nowrap}
@@ -221,6 +222,7 @@ ol li{margin-bottom:8px}
 .dot.grad{background:var(--c)}
 .dot.add{display:flex;align-items:center;justify-content:center;background:var(--track);color:var(--text)}
 .dot.add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#vLockNote,#vLockAsk p{margin-top:12px}
 #vNote{margin-top:14px;font-size:14px}
 #colBox{height:44px;margin:4px 0 18px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 #dlBar{height:10px;margin-top:16px;border-radius:5px;background:var(--track);overflow:hidden}
@@ -253,7 +255,7 @@ ol li{margin-bottom:8px}
     <button id="out" data-do="output" aria-label="Uscita audio"><svg id="outIc" viewBox="0 0 24 24"></svg><span id="outName"></span><svg viewBox="0 0 24 24"><path class="f" fill="currentColor" d="M2.2 7.6v8.8L9.2 12z"/><path d="M8.6 4.2a8.6 8.6 0 1 1 0 15.6M12 8.6a4 4 0 0 1 0 6.8"/></svg></button>
     <button id="song" data-do="open"></button>
     <div id="seekBox">
-      <div id="wave" aria-hidden="true"><svg viewBox="0 0 100 24" preserveAspectRatio="none"><path style="fill:var(--ac)" fill-opacity="1" d="M0,24C14.4,24 19.2,19.7 32,17.0C44.0,14.3 50.0,4.0 62,4.0C77.2,4.0 84.8,24 100,24L0,24z"><animate attributeName="d" dur="4600ms" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0,24C14.4,24 19.2,19.7 32,17.0C44.0,14.3 50.0,4.0 62,4.0C77.2,4.0 84.8,24 100,24L0,24z;M0,24C17.1,24 22.8,5.7 38,7.0C50.8,8.3 57.2,12.0 70,13.0C82.0,14.0 88.0,24 100,24L0,24z;M0,24C14.4,24 19.2,19.7 32,17.0C44.0,14.3 50.0,4.0 62,4.0C77.2,4.0 84.8,24 100,24L0,24z"/></path><path style="fill:var(--ac)" fill-opacity="0.55" d="M0,24C12.6,24 16.8,8.5 28,10.0C43.2,11.5 50.8,17.0 66,17.0C79.6,17.0 86.4,24 100,24L0,24z"><animate attributeName="d" dur="6200ms" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0,24C12.6,24 16.8,8.5 28,10.0C43.2,11.5 50.8,17.0 66,17.0C79.6,17.0 86.4,24 100,24L0,24z;M0,24C18.0,24 24.0,20.5 40,18.0C52.8,15.5 59.2,6.0 72,6.0C83.2,6.0 88.8,24 100,24L0,24z;M0,24C12.6,24 16.8,8.5 28,10.0C43.2,11.5 50.8,17.0 66,17.0C79.6,17.0 86.4,24 100,24L0,24z"/></path><path style="fill:#fff" fill-opacity="0.55" d="M0,24C11.7,24 15.6,21.7 26,20.0C38.8,18.3 45.2,12.0 58,12.0C74.8,12.0 83.2,24 100,24L0,24z"><animate attributeName="d" dur="5400ms" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0,24C11.7,24 15.6,21.7 26,20.0C38.8,18.3 45.2,12.0 58,12.0C74.8,12.0 83.2,24 100,24L0,24z;M0,24C15.3,24 20.4,11.9 34,13.0C46.8,14.1 53.2,18.0 66,18.0C79.6,18.0 86.4,24 100,24L0,24z;M0,24C11.7,24 15.6,21.7 26,20.0C38.8,18.3 45.2,12.0 58,12.0C74.8,12.0 83.2,24 100,24L0,24z"/></path><path style="fill:#fff" fill-opacity="0.45" d="M0,24C19.8,24 26.4,21.6 44,21.0C58.4,20.4 65.6,18.0 80,18.0C88.0,18.0 92.0,24 100,24L0,24z"><animate attributeName="d" dur="3800ms" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0,24C19.8,24 26.4,21.6 44,21.0C58.4,20.4 65.6,18.0 80,18.0C88.0,18.0 92.0,24 100,24L0,24z;M0,24C13.5,24 18.0,17.4 30,18.0C45.2,18.6 52.8,21.0 68,21.0C80.8,21.0 87.2,24 100,24L0,24z;M0,24C19.8,24 26.4,21.6 44,21.0C58.4,20.4 65.6,18.0 80,18.0C88.0,18.0 92.0,24 100,24L0,24z"/></path></svg></div>
+      <div id="wave" aria-hidden="true"><svg viewBox="0 0 100 24" preserveAspectRatio="none"><path style="fill:var(--w0)" fill-opacity="1" d="M0,24C14.4,24 19.2,19.7 32,17.0C44.0,14.3 50.0,4.0 62,4.0C77.2,4.0 84.8,24 100,24L0,24z"><animate attributeName="d" dur="4600ms" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0,24C14.4,24 19.2,19.7 32,17.0C44.0,14.3 50.0,4.0 62,4.0C77.2,4.0 84.8,24 100,24L0,24z;M0,24C17.1,24 22.8,5.7 38,7.0C50.8,8.3 57.2,12.0 70,13.0C82.0,14.0 88.0,24 100,24L0,24z;M0,24C14.4,24 19.2,19.7 32,17.0C44.0,14.3 50.0,4.0 62,4.0C77.2,4.0 84.8,24 100,24L0,24z"/></path><path style="fill:var(--w1)" fill-opacity="0.95" d="M0,24C12.6,24 16.8,8.5 28,10.0C43.2,11.5 50.8,17.0 66,17.0C79.6,17.0 86.4,24 100,24L0,24z"><animate attributeName="d" dur="6200ms" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0,24C12.6,24 16.8,8.5 28,10.0C43.2,11.5 50.8,17.0 66,17.0C79.6,17.0 86.4,24 100,24L0,24z;M0,24C18.0,24 24.0,20.5 40,18.0C52.8,15.5 59.2,6.0 72,6.0C83.2,6.0 88.8,24 100,24L0,24z;M0,24C12.6,24 16.8,8.5 28,10.0C43.2,11.5 50.8,17.0 66,17.0C79.6,17.0 86.4,24 100,24L0,24z"/></path><path style="fill:var(--w2)" fill-opacity="0.95" d="M0,24C11.7,24 15.6,21.7 26,20.0C38.8,18.3 45.2,12.0 58,12.0C74.8,12.0 83.2,24 100,24L0,24z"><animate attributeName="d" dur="5400ms" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0,24C11.7,24 15.6,21.7 26,20.0C38.8,18.3 45.2,12.0 58,12.0C74.8,12.0 83.2,24 100,24L0,24z;M0,24C15.3,24 20.4,11.9 34,13.0C46.8,14.1 53.2,18.0 66,18.0C79.6,18.0 86.4,24 100,24L0,24z;M0,24C11.7,24 15.6,21.7 26,20.0C38.8,18.3 45.2,12.0 58,12.0C74.8,12.0 83.2,24 100,24L0,24z"/></path><path style="fill:var(--w2)" fill-opacity="0.6" d="M0,24C19.8,24 26.4,21.6 44,21.0C58.4,20.4 65.6,18.0 80,18.0C88.0,18.0 92.0,24 100,24L0,24z"><animate attributeName="d" dur="3800ms" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .2 1;.4 0 .2 1" values="M0,24C19.8,24 26.4,21.6 44,21.0C58.4,20.4 65.6,18.0 80,18.0C88.0,18.0 92.0,24 100,24L0,24z;M0,24C13.5,24 18.0,17.4 30,18.0C45.2,18.6 52.8,21.0 68,21.0C80.8,21.0 87.2,24 100,24L0,24z;M0,24C19.8,24 26.4,21.6 44,21.0C58.4,20.4 65.6,18.0 80,18.0C88.0,18.0 92.0,24 100,24L0,24z"/></path></svg></div>
       <input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="Posizione nel brano">
     </div>
     <div id="times"><span id="t0"></span><span id="t1"></span></div>
@@ -302,16 +304,26 @@ ol li{margin-bottom:8px}
     <div class="seg full" id="vOn" style="margin-bottom:0" role="group" aria-label="Visualizer"><button data-v="0">Spento</button><button data-v="1">Acceso</button></div>
     <p id="vNote" role="status"></p>
   </div>
+  <h2>Schermata di blocco</h2>
+  <div class="card pad">
+    <div class="seg full" id="vLock" style="margin-bottom:0" role="group" aria-label="Schermata di blocco"><button data-v="false">Spento</button><button data-v="true">Acceso</button></div>
+    <p id="vLockNote" role="status"></p>
+    <div id="vLockAsk"><p>Android lo permette solo ai servizi di accessibilità. Wavely lo usa solo per disegnare: non legge lo schermo e non tocca niente al posto tuo.</p>
+      <p>Apri Accessibilità, entra in App installate, scegli Wavely e accendi l’interruttore.</p>
+      <button class="btn" data-do="lock">Apri Accessibilità</button>
+      <p style="margin-top:14px">Se Android dice che l’impostazione è limitata, apri le informazioni sull’app, tocca i tre puntini in alto e scegli di consentire le impostazioni con limitazioni.</p>
+      <button class="btn sec" data-do="info">Informazioni sull’app</button></div>
+  </div>
   <h2>Colori</h2>
   <div class="card pad">
-    <div class="seg full" id="vColor" style="margin-bottom:0"><button data-v="cover">Dalla copertina</button><button data-v="one">Uno solo</button><button data-v="many">Più colori</button></div>
+    <div class="seg full" id="vColor" style="margin-bottom:0"><button data-v="cover">Dalla copertina</button><button data-v="covers">Più dalla copertina</button><button data-v="one">Uno solo</button><button data-v="many">Più colori</button></div>
     <div class="gap" id="vOneBox"><div class="dots" id="vOne"></div></div>
     <div class="gap" id="vManyBox">
-      <div class="lab"><span>Tocca un colore per cambiarlo</span></div>
+      <div id="vPick"><div class="lab"><span>Tocca un colore per cambiarlo</span></div>
       <div class="dots" id="vMany"></div>
       <div class="lab gap"><span>Già pronti</span></div>
-      <div class="dots" id="vSets"></div>
-      <div class="lab gap"><span>Come si uniscono</span></div>
+      <div class="dots" id="vSets"></div><div class="gap"></div></div>
+      <div class="lab"><span>Come si uniscono</span></div>
       <div class="seg full" id="vBlend" style="margin-bottom:0"><button data-v="true">Sfumati</button><button data-v="false">Alternati</button></div>
     </div>
   </div>
@@ -319,6 +331,7 @@ ol li{margin-bottom:8px}
   <div class="card pad">
     <div class="seg full" id="vShape" style="margin-bottom:0"><button data-v="bars">Barre</button><button data-v="dots">Punti</button><button data-v="wave">Onda</button><button data-v="line">Linea</button></div>
     <div id="vStyleS"></div>
+    <p style="margin-top:14px">Le barre arrivano all’altezza massima con il volume al massimo: se lo abbassi si abbassano anche loro.</p>
   </div>
   <h2>Posizione</h2>
   <div class="card pad" id="vPlaceS"></div>
@@ -496,6 +509,7 @@ window.update = function(o){
   el('accV').textContent = o.allowed ? T('Attivo') : T('Da consentire');
   P.classList.toggle('playing', !!o.playing);
   P.style.setProperty('--ac', o.accent);
+  (o.waves || [o.accent, '#7dfff0', '#adf7ff']).forEach(function(c, i){ P.style.setProperty('--w' + i, c); });
   var song = el('song');
   song.textContent = o.active ? o.title : T('Nessun brano in riproduzione');
   if (o.active && o.artist){ var a = document.createElement('small'); a.textContent = o.artist; song.appendChild(a); }
@@ -695,7 +709,7 @@ var drawListens = (function(){
 
 // ---- Visualizer
 window.visualChanged = (function(){
-  var V = {on: false, shape: 'bars', color: 'cover', one: '#2fc8ff', many: ['#2fc8ff', '#a98bff', '#ff5c8a'], blend: true, height: 90, bottom: 0, width: 100, opacity: 70, count: 40, hear: true, draw: true};
+  var V = {on: false, lock: false, lockOk: false, shape: 'bars', color: 'cover', one: '#2fc8ff', many: ['#2fc8ff', '#a98bff', '#ff5c8a'], blend: true, height: 90, bottom: 0, width: 100, opacity: 70, count: 40, hear: true, draw: true};
   var ONE = [['#2fc8ff', 'Azzurro'], ['#3ddc84', 'Verde'], ['#ffc53d', 'Giallo'], ['#ff7a45', 'Arancio'], ['#ff5c8a', 'Rosa'], ['#a98bff', 'Viola'], ['#ffffff', 'Bianco']];
   var SETS = [['Arcobaleno', '#ff5a5f', '#ffc53d', '#3ddc84', '#2fc8ff', '#a98bff', '#ff5c8a'], ['Tramonto', '#ffc53d', '#ff7a45', '#ff3d7f', '#7b3dff'], ['Oceano', '#2ef2d6', '#2fc8ff', '#3d6bff'], ['Neon', '#00f0ff', '#7b5cff', '#ff3df2'], ['Fuoco', '#ff3b30', '#ff7a45', '#ffd84d']];
   var MAX = 6;
@@ -734,7 +748,7 @@ window.visualChanged = (function(){
   }
   var shows = [
     param('vStyleS', 'Quantità', 'count', 10, 80, 2, ''),
-    param('vStyleS', 'Altezza', 'height', 30, 240, 5, ''),
+    param('vStyleS', 'Altezza massima', 'height', 30, 240, 5, ''),
     param('vStyleS', 'Opacità', 'opacity', 20, 80, 5, '%'),
     param('vPlaceS', 'Distanza dal fondo', 'bottom', 0, 300, 2, ''),
     param('vPlaceS', 'Larghezza', 'width', 30, 100, 5, '%')
@@ -770,11 +784,13 @@ window.visualChanged = (function(){
   function changed(){ save(); draw(); }
   function draw(){
     pick('vOn', V.on ? 1 : 0);
+    pick('vLock', V.lock);
     pick('vColor', V.color);
     pick('vShape', V.shape);
     pick('vBlend', V.blend);
     el('vOneBox').hidden = V.color !== 'one';
-    el('vManyBox').hidden = V.color !== 'many';
+    el('vManyBox').hidden = V.color !== 'many' && V.color !== 'covers';
+    el('vPick').hidden = V.color !== 'many';
     var one = el('vOne'), known = false;
     one.textContent = '';
     ONE.forEach(function(c){
@@ -802,6 +818,7 @@ window.visualChanged = (function(){
   SETS.forEach(function(s){ dot(el('vSets'), 'grad', grad(s.slice(1)), T(s[0]), function(){ V.many = s.slice(1); changed(); }); });
   function seg(id, set){ all('#' + id + ' [data-v]', function(b){ b.onclick = function(){ set(b.getAttribute('data-v')); changed(); }; }); }
   seg('vOn', function(v){ V.on = v === '1'; });
+  seg('vLock', function(v){ V.lock = v === 'true'; });
   seg('vColor', function(v){ V.color = v; });
   seg('vShape', function(v){ V.shape = v; });
   seg('vBlend', function(v){ V.blend = v === 'true'; });
@@ -817,6 +834,8 @@ window.visualChanged = (function(){
     el('vAsk').hidden = !V.on || V.hear && V.draw;
     el('vDraw').hidden = V.draw;
     el('vHear').hidden = V.hear;
+    el('vLockAsk').hidden = !V.lock || V.lockOk;
+    el('vLockNote').textContent = T(!V.lock ? 'Lo mostra anche a telefono bloccato, con lo schermo acceso.' : V.lockOk ? 'Acceso: si vede anche sulla schermata di blocco.' : 'Manca ancora il permesso.');
     el('vNote').textContent = T(NOTE[V.on ? call('getVisualState') || 'waiting' : 'off'] || '');
   }
   function open(){ return el('t-visualizer').classList.contains('on'); }
