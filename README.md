@@ -11,6 +11,7 @@ Lo stile è quello di [Voltly](https://github.com/gipasipoca-source/Voltly). Il 
 - Ascolti: minuti, artisti e brani più ascoltati per settimana e mese, e cronologia. I dati restano sul telefono, fuori anche dal backup su Google.
 - Timer: pausa dopo un tempo scelto o a fine brano.
 - Visualizer: barre, punti, onda o linea in fondo allo schermo, sopra le altre app, mentre suona la musica. Colore dalla copertina, uno solo o più colori. Legge il suono riprodotto dal telefono (`android.media.audiofx.Visualizer`), non il microfono: Android chiede però il permesso «Microfono», oltre a «Mostra sopra le altre app». I tocchi passano all'app sotto.
+- Lingua: automatica, italiano, inglese, tedesco, francese o spagnolo (Dettagli). I testi della pagina sono in `assets/lang.js`.
 - Scelta del player da seguire, oppure automatico.
 - Nessun permesso di rete. Serve l'accesso alle notifiche: è l'unico modo che Android dà per conoscere il brano di altre app.
 - Android 12 o successivo.

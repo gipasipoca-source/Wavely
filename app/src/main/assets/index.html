@@ -76,6 +76,7 @@ h2{color:var(--muted);font-size:14px;font-weight:700;padding:8px 22px 9px}
 p{color:var(--muted);font-size:13px;line-height:1.5}
 nav{position:fixed;left:50%;bottom:16px;z-index:3;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:40px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 30px rgba(0,0,0,.2),inset 0 0 0 1px var(--edge)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(64px,calc((100vw - 40px)/5));padding:9px 0 8px;border:0;border-radius:34px;background:none;color:var(--muted);font:600 11.5px system-ui,sans-serif}
+:root:lang(es) nav button,:root:lang(fr) nav button{font-size:10.3px}
 nav button.on{background:var(--sel);color:var(--text)}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .seg{display:flex;gap:2px;padding:3px;border-radius:20px;background:var(--track);width:max-content;margin-bottom:14px}
@@ -83,8 +84,8 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 .seg.full{width:100%}
 .seg.full button{flex:1;padding:9px 4px}
 .seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.14)}
-#themeSeg{flex-wrap:wrap}
-#themeSeg button{flex:1 1 30%;white-space:nowrap}
+#themeSeg,#langSeg{flex-wrap:wrap}
+#themeSeg button,#langSeg button{flex:1 1 30%;white-space:nowrap}
 .sub{padding:0 22px 10px}
 .msg{padding:14px 4px;text-align:center}
 .btn{display:block;width:100%;height:52px;margin-top:12px;border:0;border-radius:26px;background:var(--accent);color:var(--onacc);font:700 16px system-ui,sans-serif}
@@ -338,6 +339,10 @@ ol li{margin-bottom:8px}
 </section>
 
 <section id="t-dettagli">
+  <h2>Language · Lingua</h2>
+  <div class="card pad">
+    <div class="seg full" id="langSeg" style="margin-bottom:0"><button data-l="auto">Automatico</button><button data-l="it">Italiano</button><button data-l="en">English</button><button data-l="de">Deutsch</button><button data-l="fr">Français</button><button data-l="es">Español</button></div>
+  </div>
   <h2>Aspetto</h2>
   <div class="card pad">
     <div class="seg full" id="themeSeg" style="margin-bottom:0">
@@ -389,6 +394,7 @@ ol li{margin-bottom:8px}
   <button class="btn sec" id="colDel">Togli questo colore</button>
   <button class="btn sec" data-close>Annulla</button>
 </div></div>
+<script src="lang.js"></script>
 <script>
 function el(id){ return document.getElementById(id); }
 function all(q, f){ Array.prototype.forEach.call(document.querySelectorAll(q), f); }
@@ -396,6 +402,16 @@ function call(n){
   var a = Array.prototype.slice.call(arguments, 1);
   try { return window.app && window.app[n] ? window.app[n].apply(window.app, a) : undefined; } catch (e) { return undefined; }
 }
+// ---- Lingua: la pagina è scritta in italiano, le traduzioni sono in lang.js. Un testo che manca resta in italiano.
+var LANG = call('getLang') || 'it', WORDS = TEXTS[LANG];
+function T(s){ return WORDS && WORDS.hasOwnProperty(s) ? WORDS[s] : s; }
+if (WORDS) (function(){
+  document.documentElement.lang = LANG;
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+  while ((n = w.nextNode())) if (n.parentNode.nodeName !== 'SCRIPT') n.nodeValue = n.nodeValue.replace(/\S[^]*\S/, T);
+  all('[aria-label]', function(e){ e.setAttribute('aria-label', T(e.getAttribute('aria-label'))); });
+  all('[data-title]', function(e){ e.dataset.title = T(e.dataset.title); });
+})();
 // dell'intestazione che si accorcia insieme alla lista.
 (function(){
   var hdr = el('hdr'), big = el('title'), small = el('bar'), hx = 220, hc = 60;
@@ -454,17 +470,17 @@ window.update = function(o){
   S = o; at = Date.now();
   var P = el('player');
   el('access').hidden = !!o.allowed;
-  el('accV').textContent = o.allowed ? 'Attivo' : 'Da consentire';
+  el('accV').textContent = o.allowed ? T('Attivo') : T('Da consentire');
   P.classList.toggle('playing', !!o.playing);
   P.style.setProperty('--ac', o.accent);
   var song = el('song');
-  song.textContent = o.active ? o.title : 'Nessun brano in riproduzione';
+  song.textContent = o.active ? o.title : T('Nessun brano in riproduzione');
   if (o.active && o.artist){ var a = document.createElement('small'); a.textContent = o.artist; song.appendChild(a); }
   el('outName').textContent = o.output || '';
   el('outIc').innerHTML = OUT[o.outKind] || OUT.phone;
   el('playIc').setAttribute('d', o.playing ? 'M8.6 6.2v11.6M15.4 6.2v11.6' : 'M8.4 6.2v11.6l9.4-5.8z');
   el('playIc').style.cssText = o.playing ? 'stroke-width:3.6' : 'fill:currentColor';
-  el('play').setAttribute('aria-label', o.playing ? 'Metti in pausa' : 'Riproduci');
+  el('play').setAttribute('aria-label', o.playing ? T('Metti in pausa') : T('Riproduci'));
   el('like').classList.toggle('on', !!o.liked);
   el('like').setAttribute('aria-pressed', !!o.liked);
   el('like').disabled = !o.active;
@@ -473,7 +489,7 @@ window.update = function(o){
   el('one').style.display = o.repeat === 1 ? '' : 'none';
   el('seekBar').disabled = !o.canSeek;
   el('info').hidden = !o.allowed;
-  el('appName').textContent = o.chosen ? o.chosenName || o.chosen : 'Automatico' + (o.app ? ' (' + o.app + ')' : '');
+  el('appName').textContent = o.chosen ? o.chosenName || o.chosen : T('Automatico') + (o.app ? ' (' + o.app + ')' : '');
   el('addCard').hidden = !!o.widgets || !o.allowed;
   if (o.art !== artSeen){
     artSeen = o.art;
@@ -521,7 +537,7 @@ setInterval(function(){ if (S.playing && !dragging) paint(now()); }, 250);
     var apps = [];
     try { apps = JSON.parse(call('getPlayers') || '[]'); } catch (e) {}
     list.textContent = '';
-    row('', 'Automatico', 'Segue il player che sta suonando');
+    row('', T('Automatico'), T('Segue il player che sta suonando'));
     apps.forEach(function(a){ row(a.p, a.n, '', a.i); });
     openDlg('pick', this);
   };
@@ -545,7 +561,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeD
 // ---- Timer
 function showSleep(){
   var left = Math.ceil((sleepAt - Date.now()) / 60000);
-  el('sleepV').textContent = sleepAt === -1 ? 'Spento' : sleepAt === -2 ? 'A fine brano' : left > 1 ? 'Pausa fra ' + left + ' min' : 'Pausa fra meno di 1 min';
+  el('sleepV').textContent = sleepAt === -1 ? T('Spento') : sleepAt === -2 ? T('A fine brano') : left > 1 ? T('Pausa fra ') + left + ' min' : T('Pausa fra meno di 1 min');
 }
 setInterval(showSleep, 5000);
 (function(){
@@ -576,11 +592,11 @@ var drawListens = (function(){
     var m = Math.round(ms / 60000), h = Math.floor(m / 60);
     return h ? h + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : (m || (ms ? '<1' : 0)) + ' min';
   }
-  function many(n, one, more){ return n + ' ' + (n === 1 ? one : more); }
+  function many(n, one, more){ return n + ' ' + T(n === 1 ? one : more); }
   function two(n){ return (n < 10 ? '0' : '') + n; }
   function when(at){
     var d = new Date(at), t = new Date(), k = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
-    return (k === 0 ? 'Oggi' : k === 1 ? 'Ieri' : d.toLocaleDateString('it', {weekday: 'short', day: 'numeric', month: 'short'})) + ', ' + d.getHours() + ':' + two(d.getMinutes());
+    return (k === 0 ? T('Oggi') : k === 1 ? T('Ieri') : d.toLocaleDateString(LANG, {weekday: 'short', day: 'numeric', month: 'short'})) + ', ' + d.getHours() + ':' + two(d.getMinutes());
   }
   function item(name, note, value, bar){
     var r = document.createElement('div'), t = document.createElement('span'), n = document.createElement('span'), v = document.createElement('b');
@@ -598,7 +614,7 @@ var drawListens = (function(){
     list.forEach(function(x){ b.appendChild(make(x)); });
     b.hidden = b.previousElementSibling.hidden = !list.length;
   }
-  function dayName(i){ return month ? 'Giorno ' + (i + 1) : ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'][i]; }
+  function dayName(i){ return month ? T('Giorno ') + (i + 1) : T(['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'][i]); }
   // In alto il totale o, toccando una colonna, quel giorno.
   function head(){
     el('days').classList.toggle('pick', picked >= 0);
@@ -618,7 +634,7 @@ var drawListens = (function(){
       b.setAttribute('aria-label', dayName(i) + ': ' + time(ms));
       b.onclick = function(){ picked = picked === i ? -1 : i; head(); };
       b.appendChild(bar); box.appendChild(b);
-      l.textContent = month ? (i % 7 ? '' : i + 1) : 'LMMGVSD'[i];
+      l.textContent = month ? (i % 7 ? '' : i + 1) : T('LMMGVSD')[i];
       x.appendChild(l);
     });
     head();
@@ -628,7 +644,7 @@ var drawListens = (function(){
     var none = !D.recent.length;
     el('lists').hidden = none;
     el('noList').hidden = !none;
-    el('noList').textContent = D.older || back ? 'Nessun ascolto in questo periodo.' : 'Ascolta la musica come sempre: qui trovi minuti, artisti e brani più ascoltati. I dati restano sul telefono.';
+    el('noList').textContent = D.older || back ? T('Nessun ascolto in questo periodo.') : T('Ascolta la musica come sempre: qui trovi minuti, artisti e brani più ascoltati. I dati restano sul telefono.');
     el('wipe').hidden = none && !D.older && !back;
   }
   function load(force){
@@ -676,9 +692,9 @@ window.visualChanged = (function(){
   function slider(box, label, min, max, step, unit, get, set){
     var l = document.createElement('div'), n = document.createElement('span'), v = document.createElement('b'), s = document.createElement('input'), last;
     l.className = box.children.length || box.id === 'vStyleS' ? 'lab gap' : 'lab';
-    n.textContent = label; l.appendChild(n); l.appendChild(v);
+    n.textContent = T(label); l.appendChild(n); l.appendChild(v);
     s.type = 'range'; s.className = 'sl'; s.min = min; s.max = max; s.step = step;
-    s.setAttribute('aria-label', label);
+    s.setAttribute('aria-label', T(label));
     box.appendChild(l); box.appendChild(s);
     function show(){ s.style.setProperty('--f', (s.value - min) / (max - min)); v.textContent = s.value + unit; }
     s.oninput = function(){
@@ -741,18 +757,18 @@ window.visualChanged = (function(){
     ONE.forEach(function(c){
       var on = c[0] === V.one;
       known = known || on;
-      dot(one, on ? 'on' : '', c[0], c[1], function(){ V.one = c[0]; changed(); }).setAttribute('aria-pressed', on);
+      dot(one, on ? 'on' : '', c[0], T(c[1]), function(){ V.one = c[0]; changed(); }).setAttribute('aria-pressed', on);
     });
-    if (!known) dot(one, 'on', V.one, 'Il tuo colore', function(){ mine(this); }).setAttribute('aria-pressed', true);
-    else dot(one, 'add', '', 'Scegli un altro colore', function(){ mine(this); }).innerHTML = PLUS;
+    if (!known) dot(one, 'on', V.one, T('Il tuo colore'), function(){ mine(this); }).setAttribute('aria-pressed', true);
+    else dot(one, 'add', '', T('Scegli un altro colore'), function(){ mine(this); }).innerHTML = PLUS;
     var many = el('vMany');
     many.textContent = '';
     V.many.forEach(function(c, i){
-      dot(many, '', c, 'Colore ' + (i + 1), function(){
+      dot(many, '', c, T('Colore ') + (i + 1), function(){
         choose(c, this, function(n){ V.many[i] = n; changed(); }, V.many.length > 2 ? function(){ V.many.splice(i, 1); changed(); } : null);
       });
     });
-    if (V.many.length < MAX) dot(many, 'add', '', 'Aggiungi un colore', function(){
+    if (V.many.length < MAX) dot(many, 'add', '', T('Aggiungi un colore'), function(){
       choose('#ffc53d', this, function(n){ V.many.push(n); changed(); });
     }).innerHTML = PLUS;
     shows.forEach(function(f){ f(); });
@@ -760,7 +776,7 @@ window.visualChanged = (function(){
   }
   var PLUS = '<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>';
   function mine(b){ choose(V.one, b, function(n){ V.one = n; changed(); }); }
-  SETS.forEach(function(s){ dot(el('vSets'), 'grad', grad(s.slice(1)), s[0], function(){ V.many = s.slice(1); changed(); }); });
+  SETS.forEach(function(s){ dot(el('vSets'), 'grad', grad(s.slice(1)), T(s[0]), function(){ V.many = s.slice(1); changed(); }); });
   function seg(id, set){ all('#' + id + ' [data-v]', function(b){ b.onclick = function(){ set(b.getAttribute('data-v')); changed(); }; }); }
   seg('vOn', function(v){ V.on = v === '1'; });
   seg('vColor', function(v){ V.color = v; });
@@ -778,7 +794,7 @@ window.visualChanged = (function(){
     el('vAsk').hidden = !V.on || V.hear && V.draw;
     el('vDraw').hidden = V.draw;
     el('vHear').hidden = V.hear;
-    el('vNote').textContent = NOTE[V.on ? call('getVisualState') || 'waiting' : 'off'] || '';
+    el('vNote').textContent = T(NOTE[V.on ? call('getVisualState') || 'waiting' : 'off'] || '');
   }
   function open(){ return el('t-visualizer').classList.contains('on'); }
   setInterval(function(){ if (open()) state(); }, 1500);
@@ -818,15 +834,20 @@ window.visualChanged = (function(){
     b.className = 'dot' + (c[0] === 'cover' ? ' cov' : '');
     if (c[0] !== 'cover') b.style.setProperty('--c', c[0]);
     b.setAttribute('data-v', c[0]);
-    b.setAttribute('aria-label', c[1]);
+    b.setAttribute('aria-label', T(c[1]));
     el('dots').appendChild(b);
   });
   seg('dots', 'data-v', o.accent || '#2fc8ff', function(v){ call('setAccent', v); });
   seg('themeSeg', 'data-t', call('getTheme') || 'auto', function(v){ call('setTheme', v); applyTheme(v); });
   el('ver').textContent = o.version || '';
+  // Cambiando lingua Java ricarica la pagina su Dettagli.
+  var lang = call('getLangPref') || 'auto';
+  seg('langSeg', 'data-l', lang, function(v){ if (v !== lang) call('setLang', v); });
 })();
 window.themeChanged = function(){ applyTheme(call('getTheme') || 'auto'); };
 update({allowed: true, accent: '#2fc8ff', art: -1});
+var start = document.querySelector('nav [data-tab="' + location.hash.slice(1) + '"]');
+if (start) start.click();
 call('ready');
 </script>
 </body>

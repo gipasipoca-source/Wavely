@@ -27,7 +27,7 @@ final class Output {
     static Output now(Context c, MediaController controller) {
         if (controller != null && controller.getPlaybackInfo() != null
                 && controller.getPlaybackInfo().getPlaybackType() == MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE) {
-            return new Output(c.getString(R.string.cast), R.drawable.ic_cast, "cast");
+            return new Output(Lang.s(c, R.string.cast), R.drawable.ic_cast, "cast");
         }
         AudioManager am = c.getSystemService(AudioManager.class);
         List<AudioDeviceInfo> list = null;
@@ -62,7 +62,7 @@ final class Output {
     }
 
     private static Output phone(Context c) {
-        return new Output(c.getString(R.string.this_phone), R.drawable.ic_phone, "phone");
+        return new Output(Lang.s(c, R.string.this_phone), R.drawable.ic_phone, "phone");
     }
 
     /** Nullo se non è un dispositivo da scegliere (altoparlante del telefono, cornetta, chiamate...). */
@@ -71,7 +71,7 @@ final class Output {
         String kind = kind(d.getType());
         if ("bt".equals(kind)) return new Output(n.isEmpty() ? "Bluetooth" : n, R.drawable.ic_buds, kind);
         // Per il jack Android dà il modello del telefono, non il nome delle cuffie.
-        if ("wired".equals(kind)) return new Output(n.isEmpty() || n.equals(Build.MODEL) ? c.getString(R.string.headphones) : n, R.drawable.ic_headphones, kind);
+        if ("wired".equals(kind)) return new Output(n.isEmpty() || n.equals(Build.MODEL) ? Lang.s(c, R.string.headphones) : n, R.drawable.ic_headphones, kind);
         return null;
     }
 

@@ -1,23 +1,26 @@
 <resources>
-    <string name="app_name">Wavely</string>
-    <string name="widget_description">Il brano in ascolto, con copertina, onda e comandi</string>
-    <string name="output">Uscita audio</string>
-    <string name="like">Preferito</string>
-    <string name="previous">Brano precedente</string>
-    <string name="play_pause">Riproduci o metti in pausa</string>
-    <string name="next">Brano successivo</string>
-    <string name="repeat">Ripeti</string>
-    <string name="this_phone">Questo telefono</string>
-    <string name="headphones">Cuffie</string>
-    <string name="cast">Altro dispositivo</string>
-    <string name="nothing_playing">Nessun brano in riproduzione</string>
-    <string name="needs_access">Tocca per attivare Wavely</string>
+    <string name="app_name" translatable="false">Wavely</string>
+    <string name="widget_description">The song you are listening to, with cover, wave and controls</string>
+    <string name="output">Audio output</string>
+    <string name="like">Favorite</string>
+    <string name="previous">Previous song</string>
+    <string name="play_pause">Play or pause</string>
+    <string name="next">Next song</string>
+    <string name="repeat">Repeat</string>
+    <string name="this_phone">This phone</string>
+    <string name="headphones">Headphones</string>
+    <string name="cast">Other device</string>
+    <string name="nothing_playing">Nothing playing</string>
+    <string name="needs_access">Tap to turn on Wavely</string>
     <string name="volume">Volume</string>
-    <string name="in_use">In uso</string>
-    <string name="tap_to_use">Tocca per ascoltare qui</string>
-    <string name="switching">Passaggio in corso…</string>
-    <string name="switch_failed">Android non ha cambiato dispositivo. Riprova, oppure controlla che sia collegato.</string>
-    <string name="switch_permission">Per cambiare dispositivo da qui serve il permesso «Dispositivi nelle vicinanze». Tocca qui per darlo dalle Impostazioni.</string>
-    <string name="connect">Collega dispositivo</string>
-    <string name="fixed_volume">Il volume si regola sul dispositivo</string>
+    <string name="in_use">In use</string>
+    <string name="tap_to_use">Tap to listen here</string>
+    <string name="switching">Switching…</string>
+    <string name="switch_failed">Android did not change device. Try again, or check that it is connected.</string>
+    <string name="switch_permission">To change device from here, Wavely needs the “Nearby devices” permission. Tap here to allow it in Settings.</string>
+    <string name="connect">Connect a device</string>
+    <string name="fixed_volume">The volume is set on the device</string>
+    <string name="open_permissions">Open Permissions, then Microphone, and allow it</string>
+    <string name="pin_by_hand">Touch and hold the Home screen, choose Widgets and look for Wavely</string>
+    <string name="preview_song">Your song  •  Artist</string>
 </resources>

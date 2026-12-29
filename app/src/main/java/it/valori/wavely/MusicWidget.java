@@ -145,7 +145,7 @@ public class MusicWidget extends AppWidgetProvider {
                 new Intent(c, OutputActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
 
-        String title = !allowed ? c.getString(R.string.needs_access) : !active ? c.getString(R.string.nothing_playing)
+        String title = !allowed ? Lang.s(c, R.string.needs_access) : !active ? Lang.s(c, R.string.nothing_playing)
                 : p.artist().isEmpty() ? p.title() : p.title() + "  •  " + p.artist();
         v.setTextViewText(R.id.title, title);
 
@@ -187,6 +187,10 @@ public class MusicWidget extends AppWidgetProvider {
         if (open == null) open = PendingIntent.getActivity(c, 3, new Intent(c, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         v.setOnClickPendingIntent(android.R.id.background, open);
+        // Il layout lo legge il launcher, nella lingua del telefono: qui si mette quella scelta nell'app.
+        int[][] says = {{R.id.output, R.string.output}, {R.id.like, R.string.like}, {R.id.previous, R.string.previous},
+                {R.id.play, R.string.play_pause}, {R.id.next, R.string.next}, {R.id.repeat, R.string.repeat}};
+        for (int[] s : says) v.setContentDescription(s[0], Lang.s(c, s[1]));
         progress(c, v, w);
         return v;
     }

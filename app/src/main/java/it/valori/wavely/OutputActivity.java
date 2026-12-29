@@ -61,7 +61,7 @@ public class OutputActivity extends Activity {
         audio = getSystemService(AudioManager.class);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         colors = Palette.of(this);
-        setTitle(R.string.output);
+        setTitle(Lang.s(this, R.string.output));
         setContentView(build());
         getWindow().setGravity(Gravity.BOTTOM);
         getWindow().setLayout(FILL, WRAP);
@@ -141,7 +141,7 @@ public class OutputActivity extends Activity {
 
         percent = text(16, colors.accent, true);
         slider = new PillSlider(this, colors.accent, colors.track, colors.thumb);
-        slider.setContentDescription(getString(R.string.volume));
+        slider.setContentDescription(Lang.s(this, R.string.volume));
         slider.setOnValue(this::setVolume);
 
         note = text(14, colors.muted, false);
@@ -194,7 +194,7 @@ public class OutputActivity extends Activity {
 
     private View button(int label, String mode) {
         TextView b = text(16, colors.text, true);
-        b.setText(label);
+        b.setText(Lang.s(this, label));
         b.setGravity(Gravity.CENTER);
         b.setMinHeight(dp(48));
         b.setPadding(dp(16), 0, dp(16), 0);
@@ -222,8 +222,8 @@ public class OutputActivity extends Activity {
     private void refresh() {
         Player p = Player.get(this);
         boolean active = MusicListener.allowed(this) && p.active();
-        title.setText(active ? p.title() : getString(R.string.output));
-        artist.setText(active ? p.artist() : getString(R.string.nothing_playing));
+        title.setText(active ? p.title() : Lang.s(this, R.string.output));
+        artist.setText(active ? p.artist() : Lang.s(this, R.string.nothing_playing));
         artist.setVisibility(artist.length() == 0 ? View.GONE : View.VISIBLE);
         if (shownArt != p.artVersion() || cover.getDrawable() == null) {
             shownArt = p.artVersion();
@@ -281,7 +281,7 @@ public class OutputActivity extends Activity {
         TextView name = text(17, colors.text, inUse);
         name.setText(o.name);
         TextView what = text(14, colors.muted, false);
-        what.setText(inUse ? R.string.in_use : o.same(wanted) ? R.string.switching : R.string.tap_to_use);
+        what.setText(Lang.s(this, inUse ? R.string.in_use : o.same(wanted) ? R.string.switching : R.string.tap_to_use));
         names.addView(name);
         names.addView(what);
         line.addView(names, new LinearLayout.LayoutParams(0, WRAP, 1));
@@ -315,7 +315,7 @@ public class OutputActivity extends Activity {
     }
 
     private void say(int message) {
-        note.setText(message);
+        note.setText(Lang.s(this, message));
         note.setOnClickListener(null);
         note.setClickable(false);
         note.setVisibility(View.VISIBLE);
