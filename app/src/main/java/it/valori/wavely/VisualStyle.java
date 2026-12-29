@@ -1,0 +1,104 @@
+package it.valori.wavely;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Come si presenta il visualizer. Quello che arriva dalla pagina si controlla qui: valori fuori misura si riportano nei limiti. */
+final class VisualStyle {
+    /** Sopra l'80% Android blocca i tocchi sulle app che stanno sotto. */
+    static final int MAX_OPACITY = 80;
+    static final int MAX_COLORS = 6;
+
+    boolean on;
+    /** "bars", "dots", "wave" o "line". */
+    String shape = "bars";
+    /** "cover", "one" o "many". */
+    String color = "cover";
+    int one = 0xFF2FC8FF;
+    int[] many = {0xFF2FC8FF, 0xFFA98BFF, 0xFFFF5C8A};
+    /** Più colori: vero se sfumano uno nell'altro, falso se si alternano barra per barra. */
+    boolean blend = true;
+    /** Altezza e distanza dal fondo in dp, larghezza e opacità in percentuale. */
+    int height = 90, bottom = 0, width = 100, opacity = 70, count = 40;
+
+    static VisualStyle of(Context c) {
+        return parse(Prefs.of(c).getString("visual", "{}"));
+    }
+
+    static VisualStyle parse(String json) {
+        VisualStyle v = new VisualStyle();
+        JSONObject o;
+        try {
+            o = new JSONObject(json);
+        } catch (JSONException e) {
+            return v;
+        }
+        v.on = o.optBoolean("on", false);
+        v.shape = pick(o.optString("shape"), v.shape, "bars", "dots", "wave", "line");
+        v.color = pick(o.optString("color"), v.color, "cover", "one", "many");
+        v.one = color(o.optString("one"), v.one);
+        JSONArray a = o.optJSONArray("many");
+        if (a != null && a.length() >= 2) {
+            v.many = new int[Math.min(MAX_COLORS, a.length())];
+            for (int i = 0; i < v.many.length; i++) v.many[i] = color(a.optString(i), 0xFFFFFFFF);
+        }
+        v.blend = o.optBoolean("blend", true);
+        v.height = limit(o.optInt("height", v.height), 30, 240);
+        v.bottom = limit(o.optInt("bottom", v.bottom), 0, 300);
+        v.width = limit(o.optInt("width", v.width), 30, 100);
+        v.opacity = limit(o.optInt("opacity", v.opacity), 20, MAX_OPACITY);
+        v.count = limit(o.optInt("count", v.count), 10, 80);
+        return v;
+    }
+
+    String json() {
+        try {
+            JSONArray a = new JSONArray();
+            for (int c : many) a.put(hex(c));
+            return new JSONObject().put("on", on).put("shape", shape).put("color", color).put("one", hex(one)).put("many", a)
+                    .put("blend", blend).put("height", height).put("bottom", bottom).put("width", width).put("opacity", opacity)
+                    .put("count", count).toString();
+        } catch (JSONException e) {
+            return "{}";
+        }
+    }
+
+    /** I colori da usare: uno solo, o più d'uno da sinistra a destra. */
+    int[] colors(int cover) {
+        return "many".equals(color) ? many : new int[]{"one".equals(color) ? one : cover};
+    }
+
+    /** Il colore a "at" (0-1) lungo la sfumatura. */
+    static int blend(int[] c, float at) {
+        if (c.length == 1) return c[0];
+        float p = Math.max(0, Math.min(1, at)) * (c.length - 1);
+        int i = Math.min(c.length - 2, (int) p);
+        float f = p - i;
+        int r = 0xFF;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int a = c[i] >> shift & 0xFF, b = c[i + 1] >> shift & 0xFF;
+            r = r << 8 | Math.round(a + (b - a) * f);
+        }
+        return r;
+    }
+
+    private static String pick(String s, String otherwise, String... allowed) {
+        for (String a : allowed) if (a.equals(s)) return a;
+        return otherwise;
+    }
+
+    private static int color(String s, int otherwise) {
+        return s.matches("#[0-9a-fA-F]{6}") ? 0xFF000000 | Integer.parseInt(s.substring(1), 16) : otherwise;
+    }
+
+    private static String hex(int c) {
+        return String.format("#%06x", c & 0xFFFFFF);
+    }
+
+    private static int limit(int v, int min, int max) {
+        return Math.max(min, Math.min(max, v));
+    }
+}

@@ -71,7 +71,7 @@ h2{color:var(--muted);font-size:14px;font-weight:700;padding:8px 22px 9px}
 .sl::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--thumb);border:5px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 p{color:var(--muted);font-size:13px;line-height:1.5}
 nav{position:fixed;left:50%;bottom:16px;z-index:3;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:40px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 8px 30px rgba(0,0,0,.2),inset 0 0 0 1px var(--edge)}
-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;padding:9px 0 8px;border:0;border-radius:34px;background:none;color:var(--muted);font:600 11.5px system-ui,sans-serif}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(64px,calc((100vw - 40px)/5));padding:9px 0 8px;border:0;border-radius:34px;background:none;color:var(--muted);font:600 11.5px system-ui,sans-serif}
 nav button.on{background:var(--sel);color:var(--text)}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .seg{display:flex;gap:2px;padding:3px;border-radius:20px;background:var(--track);width:max-content;margin-bottom:14px}
@@ -172,13 +172,29 @@ ol li{margin-bottom:8px}
 .dot{width:42px;height:42px;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 .dot.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--text)}
 .dot.cov{background:conic-gradient(#ff5a5f,#ffc53d,#3ddc84,#2fc8ff,#9a7bff,#ff5a5f)}
-.fav{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
-.fav:first-child{border-top:0}
-.fav .go{flex:1;min-width:0;padding:14px 0;border:0;background:none;color:var(--text);font:600 15px system-ui,sans-serif;text-align:left}
-.fav .go span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fav .go span+span{margin-top:3px;color:var(--muted);font-weight:500;font-size:13px}
-.fav .x{flex:none;width:48px;height:48px;margin-right:-14px;border:0;background:none;color:var(--accent)}
-.fav .x svg{width:22px;height:22px;fill:currentColor}
+#per{display:flex;align-items:center;justify-content:space-between;margin:-10px -12px 6px}
+#per span{color:var(--label);font-size:15px;font-weight:600}
+#per button{width:48px;height:48px;border:0;background:none;color:var(--text)}
+#per button:disabled{opacity:.25}
+#per svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tot{font-size:34px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+#totS{margin-top:4px;font-size:14px}
+#days{display:flex;height:132px;margin-top:18px;border-bottom:1px solid var(--line)}
+#days button{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center}
+#days i{display:block;width:min(24px,calc(100% - 2px));border-radius:4px 4px 0 0;background:var(--accent)}
+#days.pick i{opacity:.4}
+#days button.on i{opacity:1}
+#daysX{display:flex;margin-top:7px;color:var(--muted);font-size:12px;font-weight:600}
+#daysX span{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.li{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li>span{flex:1;min-width:0;font-size:15px;font-weight:600}
+.li>span>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small{display:block;margin-top:3px;color:var(--muted);font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li b{flex:none;color:var(--muted);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.li u{display:block;height:6px;margin-top:8px;border-radius:0 3px 3px 0;background:var(--accent)}
+#sleepRow{width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;color:inherit}
+#sleepRow b::after{content:'›';margin-left:8px;color:var(--muted)}
 .ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.5)}
 .ov[hidden]{display:none}
 .dlg{display:flex;flex-direction:column;width:100%;max-width:420px;max-height:min(82vh,680px);padding:22px;border-radius:28px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge),0 12px 40px rgba(0,0,0,.35)}
@@ -195,8 +211,11 @@ ol li{margin-bottom:8px}
 .pl small{display:block;margin-top:2px;color:var(--muted);font-weight:500;font-size:13px}
 .pl i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--muted)}
 .pl[aria-checked=true] i{box-shadow:inset 0 0 0 7px var(--accent)}
-.fav{content-visibility:auto;contain-intrinsic-size:auto 66px}
-#syncMsg{padding:0 22px 10px;font-weight:600}
+.dot.grad{background:var(--c)}
+.dot.add{display:flex;align-items:center;justify-content:center;background:var(--track);color:var(--text)}
+.dot.add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#vNote{margin-top:14px;font-size:14px}
+#colBox{height:44px;margin:4px 0 18px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#wave animate{display:none}}
 </style>
@@ -232,7 +251,7 @@ ol li{margin-bottom:8px}
       <button id="rep" data-do="repeat" aria-label="Ripeti"><svg viewBox="0 0 24 24"><path d="M4.5 10.5V8.6Q4.5 7 6.1 7h13.4M16.6 4l3 3-3 3M19.5 13.5v1.9q0 1.6-1.6 1.6H4.5M7.4 14l-3 3 3 3"/><path id="one" stroke-width="1.5" d="M11.2 10.8l1.2-.8v4"/></svg></button>
     </div>
   </div>
-  <div class="card" id="info"><button class="row" id="pickRow"><span>Player</span><b id="appName"></b></button></div>
+  <div class="card" id="info"><button class="row" id="pickRow"><span>Player</span><b id="appName"></b></button><button class="row" id="sleepRow"><span>Timer</span><b id="sleepV">Spento</b></button></div>
   <div class="card pad" id="addCard">
     <h3>Metti il widget sulla Home</h3>
     <p>Stessi comandi e stessa grafica, senza aprire l’app.</p>
@@ -257,10 +276,59 @@ ol li{margin-bottom:8px}
   </div>
 </section>
 
-<section id="t-preferiti">
-  <p id="syncMsg" hidden></p>
-  <div class="card" id="favs"></div>
-  <p class="msg" id="noFavs">Tocca il cuore mentre ascolti un brano: lo ritrovi qui.</p>
+<section id="t-visualizer">
+  <div class="card pad" id="vAsk" hidden>
+    <h3>Prima servono due permessi</h3>
+    <div id="vDraw"><p style="margin-top:8px">«Mostra sopra le altre app»: serve per disegnarlo su qualsiasi schermata.</p>
+      <button class="btn" data-do="draw">Consenti di mostrarlo</button></div>
+    <div id="vHear"><p style="margin-top:14px">«Microfono»: Android usa questo nome anche per la lettura del suono riprodotto. Wavely legge solo la musica che esce dal telefono: non usa il microfono e non registra niente.</p>
+      <button class="btn" data-do="hear">Consenti di leggere la musica</button></div>
+  </div>
+  <div class="card pad">
+    <div class="seg full" id="vOn" style="margin-bottom:0" role="group" aria-label="Visualizer"><button data-v="0">Spento</button><button data-v="1">Acceso</button></div>
+    <p id="vNote" role="status"></p>
+  </div>
+  <h2>Colori</h2>
+  <div class="card pad">
+    <div class="seg full" id="vColor" style="margin-bottom:0"><button data-v="cover">Dalla copertina</button><button data-v="one">Uno solo</button><button data-v="many">Più colori</button></div>
+    <div class="gap" id="vOneBox"><div class="dots" id="vOne"></div></div>
+    <div class="gap" id="vManyBox">
+      <div class="lab"><span>Tocca un colore per cambiarlo</span></div>
+      <div class="dots" id="vMany"></div>
+      <div class="lab gap"><span>Già pronti</span></div>
+      <div class="dots" id="vSets"></div>
+      <div class="lab gap"><span>Come si uniscono</span></div>
+      <div class="seg full" id="vBlend" style="margin-bottom:0"><button data-v="true">Sfumati</button><button data-v="false">Alternati</button></div>
+    </div>
+  </div>
+  <h2>Stile</h2>
+  <div class="card pad">
+    <div class="seg full" id="vShape" style="margin-bottom:0"><button data-v="bars">Barre</button><button data-v="dots">Punti</button><button data-v="wave">Onda</button><button data-v="line">Linea</button></div>
+    <div id="vStyleS"></div>
+  </div>
+  <h2>Posizione</h2>
+  <div class="card pad" id="vPlaceS"></div>
+</section>
+
+<section id="t-ascolti">
+  <div class="seg full" id="perSeg"><button data-v="0">Settimana</button><button data-v="1">Mese</button></div>
+  <div class="card pad" id="sum">
+    <div id="per"><button id="perOld" aria-label="Periodo precedente"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button><span id="perL"></span><button id="perNew" aria-label="Periodo successivo"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+    <div id="tot"></div>
+    <p id="totS"></p>
+    <div id="days" role="group" aria-label="Minuti ascoltati ogni giorno"></div>
+    <div id="daysX" aria-hidden="true"></div>
+  </div>
+  <div id="lists">
+    <h2>Artisti più ascoltati</h2>
+    <div class="card" id="topA"></div>
+    <h2>Brani più ascoltati</h2>
+    <div class="card" id="topS"></div>
+    <h2>Cronologia</h2>
+    <div class="card" id="hist"></div>
+  </div>
+  <p class="msg" id="noList"></p>
+  <button class="btn sec" id="wipe">Cancella tutti gli ascolti</button>
 </section>
 
 <section id="t-dettagli">
@@ -281,13 +349,39 @@ ol li{margin-bottom:8px}
 <nav>
   <button class="on" data-tab="player" data-title="Wavely"><svg viewBox="0 0 24 24"><path d="M12.5 17V5.5c.5 2.5 5 2.7 5 6.1"/><circle cx="9.5" cy="16.8" r="3"/></svg><span>Player</span></button>
   <button data-tab="widget" data-title="Widget"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M7 14h4M15 14h2"/></svg><span>Widget</span></button>
-  <button data-tab="preferiti" data-title="Preferiti"><svg viewBox="0 0 24 24"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C6.4 16.4 2.6 13 2.6 8.9c0-3 2.3-5.2 5.1-5.2 1.7 0 3.3.8 4.3 2.1 1-1.3 2.6-2.1 4.3-2.1 2.8 0 5.1 2.2 5.1 5.2 0 4.1-3.8 7.5-8.6 11.4-.2.2-.5.3-.8.3z"/></svg><span>Preferiti</span></button>
+  <button data-tab="visualizer" data-title="Visualizer"><svg viewBox="0 0 24 24"><path d="M4 14v-4M8 17V7M12 20V4M16 16V8M20 14v-4"/></svg><span>Visualizer</span></button>
+  <button data-tab="ascolti" data-title="Ascolti"><svg viewBox="0 0 24 24"><path d="M5.5 19v-5M12 19V5M18.5 19v-8.5"/></svg><span>Ascolti</span></button>
   <button data-tab="dettagli" data-title="Dettagli"><svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg><span>Dettagli</span></button>
 </nav>
 <div class="ov" id="pick" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pickT" tabindex="-1">
   <h3 id="pickT">Quale player seguire</h3>
   <div class="dbody" id="pickList" role="radiogroup" aria-labelledby="pickT"></div>
-  <button class="btn sec" id="pickNo">Chiudi</button>
+  <button class="btn sec" data-close>Chiudi</button>
+</div></div>
+<div class="ov" id="sleep" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="sleepT" tabindex="-1">
+  <h3 id="sleepT">Timer</h3>
+  <div class="lab"><span id="sleepL">Metti in pausa fra</span><b id="sleepM"></b></div>
+  <input type="range" class="sl" id="sleepS" min="5" max="120" step="5" value="30" aria-labelledby="sleepL">
+  <button class="btn" id="sleepGo">Avvia il timer</button>
+  <button class="btn sec" id="sleepEnd">Pausa a fine brano</button>
+  <button class="btn sec" id="sleepOff">Spegni il timer</button>
+  <button class="btn sec" data-close>Chiudi</button>
+</div></div>
+<div class="ov" id="wipeD" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="wipeT" tabindex="-1">
+  <h3 id="wipeT">Cancellare tutti gli ascolti?</h3>
+  <p>Spariscono cronologia e statistiche di ogni periodo. Non si possono recuperare.</p>
+  <button class="btn" id="wipeYes">Cancella</button>
+  <button class="btn sec" data-close>Annulla</button>
+</div></div>
+<div class="ov" id="col" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="colT" tabindex="-1">
+  <h3 id="colT">Scegli il colore</h3>
+  <div class="dbody">
+    <div id="colBox" aria-hidden="true"></div>
+    <div id="colS"></div>
+  </div>
+  <button class="btn" id="colOk">Usa questo colore</button>
+  <button class="btn sec" id="colDel">Togli questo colore</button>
+  <button class="btn sec" data-close>Annulla</button>
 </div></div>
 <script>
 function el(id){ return document.getElementById(id); }
@@ -324,13 +418,14 @@ all('nav button', function(b){
     all('section', function(s){ s.classList.toggle('on', s.id === 't-' + b.dataset.tab); });
     el('title').textContent = el('bar').textContent = b.dataset.title;
     window.scrollTo(0, 0);
-    if (b.dataset.tab === 'preferiti') drawFavs();
+    if (b.dataset.tab === 'ascolti') drawListens(true);
+    visualChanged();
   };
 });
 all('[data-do]', function(b){ b.onclick = function(){ call('command', b.dataset.do); }; });
 
 // ---- Player
-var S = {pos: 0, dur: 0}, at = 0, artSeen = null, dragging = false, favSeen = null;
+var S = {pos: 0, dur: 0}, at = 0, sleepAt = -1, artSeen = null, dragging = false;
 var OUT = {
   bt: '<path class="f" style="fill:currentColor;stroke:none" fill-rule="evenodd" d="M10.2 3.2c4.4-1 8.4 1.2 8.4 4.8 0 2.2-1.4 3.6-3.2 4l-3.2 7.8c-.6 1.4-2 1.8-3.2 1.3S7.3 19.3 7.8 18l3.4-8.4c-.6.8-1.6 1.2-2.6.8C7.2 9.8 6.8 8 7.4 6.2c.5-1.6 1.4-2.6 2.8-3zM13.4 6.2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3z"/><path stroke-width="1.6" d="M4.6 4.6c-1.2 1.8-1.2 4.2 0 5.8"/>',
   wired: '<path d="M4 17v-5a8 8 0 0 1 16 0v5"/><rect x="3" y="13" width="4.5" height="7" rx="1.6"/><rect x="16.5" y="13" width="4.5" height="7" rx="1.6"/>',
@@ -373,8 +468,6 @@ window.update = function(o){
   el('seekBar').disabled = !o.canSeek;
   el('info').hidden = !o.allowed;
   el('appName').textContent = o.chosen ? o.chosenName || o.chosen : 'Automatico' + (o.app ? ' (' + o.app + ')' : '');
-  el('syncMsg').hidden = !(o.synced >= 0);
-  el('syncMsg').textContent = 'Sincronizzati con Metrolist: ' + (o.synced === 1 ? '1 brano' : o.synced + ' brani');
   el('addCard').hidden = !!o.widgets || !o.allowed;
   if (o.art !== artSeen){
     artSeen = o.art;
@@ -382,8 +475,10 @@ window.update = function(o){
     P.classList.toggle('cover', !!img);
     P.style.setProperty('--art', img ? 'url("' + img + '")' : 'none');
   }
+  sleepAt = o.sleep >= 0 ? Date.now() + o.sleep : o.sleep;
+  showSleep();
   if (!dragging) paint(now());
-  if (el('t-preferiti').classList.contains('on')) drawFavs();
+  drawListens();
 };
 setInterval(function(){ if (S.playing && !dragging) paint(now()); }, 250);
 (function(){
@@ -398,34 +493,9 @@ setInterval(function(){ if (S.playing && !dragging) paint(now()); }, 250);
   });
 })();
 
-// ---- Preferiti
-function drawFavs(){
-  var raw = call('getFavorites') || '[]', list = [];
-  if (raw === favSeen) return;
-  favSeen = raw;
-  try { list = JSON.parse(raw); } catch (e) {}
-  var box = el('favs');
-  box.textContent = '';
-  list.forEach(function(x){
-    var r = document.createElement('div'), go = document.createElement('button'), t = document.createElement('span'), a = document.createElement('span'), del = document.createElement('button');
-    r.className = 'fav'; go.className = 'go'; del.className = 'x';
-    t.textContent = x.t; a.textContent = x.a;
-    go.appendChild(t);
-    if (x.a) go.appendChild(a);
-    go.onclick = function(){ call('playFavorite', x.t, x.a, x.id || ''); };
-    del.setAttribute('aria-label', 'Togli ' + x.t + ' dai preferiti');
-    del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C6.4 16.4 2.6 13 2.6 8.9c0-3 2.3-5.2 5.1-5.2 1.7 0 3.3.8 4.3 2.1 1-1.3 2.6-2.1 4.3-2.1 2.8 0 5.1 2.2 5.1 5.2 0 4.1-3.8 7.5-8.6 11.4-.2.2-.5.3-.8.3z"/></svg>';
-    del.onclick = function(){ call('removeFavorite', x.t, x.a, !!x.m); };
-    r.appendChild(go); r.appendChild(del); box.appendChild(r);
-  });
-  box.hidden = !list.length;
-  el('noFavs').hidden = !!list.length;
-}
-
 // ---- Scelta del player
 (function(){
-  var box = el('pick'), list = el('pickList');
-  function close(){ box.hidden = true; el('pickRow').focus(); }
+  var list = el('pickList');
   function row(pkg, name, note, img){
     var b = document.createElement('button'), t = document.createElement('span');
     b.className = 'pl';
@@ -437,7 +507,7 @@ function drawFavs(){
     if (note){ var n = document.createElement('small'); n.textContent = note; t.appendChild(n); }
     b.appendChild(t);
     b.appendChild(document.createElement('i'));
-    b.onclick = function(){ S.chosen = pkg; call('setPlayer', pkg); close(); };
+    b.onclick = function(){ S.chosen = pkg; call('setPlayer', pkg); closeDlg(); };
     list.appendChild(b);
   }
   el('pickRow').onclick = function(){
@@ -446,13 +516,270 @@ function drawFavs(){
     list.textContent = '';
     row('', 'Automatico', 'Segue il player che sta suonando');
     apps.forEach(function(a){ row(a.p, a.n, '', a.i); });
-    box.hidden = false;
-    box.firstElementChild.focus();
+    openDlg('pick', this);
   };
-  el('pickNo').onclick = close;
-  box.onclick = function(e){ if (e.target === box) close(); };
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !box.hidden) close(); });
-  window.onBack = function(){ if (box.hidden) return false; close(); return true; };
+})();
+
+// ---- Finestre: si chiudono con Indietro, con Esc e toccando fuori
+var opener = null;
+function openDlg(id, from){ opener = from; el(id).hidden = false; el(id).firstElementChild.focus(); }
+function closeDlg(){
+  var any = false;
+  all('.ov', function(o){ if (!o.hidden) any = o.hidden = true; });
+  if (any && opener) opener.focus();
+  opener = null;
+  return any;
+}
+window.onBack = closeDlg;
+all('.ov', function(o){ o.onclick = function(e){ if (e.target === o) closeDlg(); }; });
+all('[data-close]', function(b){ b.onclick = closeDlg; });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDlg(); });
+
+// ---- Timer
+function showSleep(){
+  var left = Math.ceil((sleepAt - Date.now()) / 60000);
+  el('sleepV').textContent = sleepAt === -1 ? 'Spento' : sleepAt === -2 ? 'A fine brano' : left > 1 ? 'Pausa fra ' + left + ' min' : 'Pausa fra meno di 1 min';
+}
+setInterval(showSleep, 5000);
+(function(){
+  var s = el('sleepS'), last = s.value;
+  function show(){ s.style.setProperty('--f', (s.value - 5) / 115); el('sleepM').textContent = s.value + ' min'; }
+  function set(v){ call('setSleep', v); closeDlg(); }
+  show();
+  s.oninput = function(){
+    show();
+    if (s.value === last) return;
+    last = s.value;
+    call('sliderHaptic', Number(last), 5, 120, false);
+  };
+  el('sleepRow').onclick = function(){
+    el('sleepOff').hidden = sleepAt === -1;
+    el('sleepEnd').disabled = !S.active;
+    openDlg('sleep', this);
+  };
+  el('sleepGo').onclick = function(){ set(Number(s.value)); };
+  el('sleepEnd').onclick = function(){ set(0); };
+  el('sleepOff').onclick = function(){ set(-1); };
+})();
+
+// ---- Ascolti
+var drawListens = (function(){
+  var month = 0, back = 0, seen = null, D = {}, picked = -1;
+  function time(ms){
+    var m = Math.round(ms / 60000), h = Math.floor(m / 60);
+    return h ? h + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : (m || (ms ? '<1' : 0)) + ' min';
+  }
+  function many(n, one, more){ return n + ' ' + (n === 1 ? one : more); }
+  function two(n){ return (n < 10 ? '0' : '') + n; }
+  function when(at){
+    var d = new Date(at), t = new Date(), k = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    return (k === 0 ? 'Oggi' : k === 1 ? 'Ieri' : d.toLocaleDateString('it', {weekday: 'short', day: 'numeric', month: 'short'})) + ', ' + d.getHours() + ':' + two(d.getMinutes());
+  }
+  function item(name, note, value, bar){
+    var r = document.createElement('div'), t = document.createElement('span'), n = document.createElement('span'), v = document.createElement('b');
+    r.className = 'li';
+    n.textContent = name; t.appendChild(n);
+    if (note){ var s = document.createElement('small'); s.textContent = note; t.appendChild(s); }
+    if (bar){ var u = document.createElement('u'); u.style.width = Math.max(2, bar * 100) + '%'; t.appendChild(u); }
+    v.textContent = value;
+    r.appendChild(t); r.appendChild(v);
+    return r;
+  }
+  function fill(id, list, make){
+    var b = el(id);
+    b.textContent = '';
+    list.forEach(function(x){ b.appendChild(make(x)); });
+    b.hidden = b.previousElementSibling.hidden = !list.length;
+  }
+  function dayName(i){ return month ? 'Giorno ' + (i + 1) : ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'][i]; }
+  // In alto il totale o, toccando una colonna, quel giorno.
+  function head(){
+    el('days').classList.toggle('pick', picked >= 0);
+    all('#days button', function(b, i){ b.classList.toggle('on', i === picked); b.setAttribute('aria-pressed', i === picked); });
+    el('tot').textContent = time(picked < 0 ? D.total : D.days[picked]);
+    el('totS').textContent = picked < 0 ? many(D.songs, 'brano', 'brani') + ', ' + many(D.artists, 'artista', 'artisti') : dayName(picked);
+  }
+  function draw(){
+    var max = Math.max.apply(null, D.days.concat(1)), box = el('days'), x = el('daysX');
+    el('perL').textContent = D.label;
+    el('perOld').disabled = !D.older;
+    el('perNew').disabled = !back;
+    box.textContent = x.textContent = '';
+    D.days.forEach(function(ms, i){
+      var b = document.createElement('button'), bar = document.createElement('i'), l = document.createElement('span');
+      bar.style.height = ms ? Math.max(3, ms / max * 100) + '%' : 0;
+      b.setAttribute('aria-label', dayName(i) + ': ' + time(ms));
+      b.onclick = function(){ picked = picked === i ? -1 : i; head(); };
+      b.appendChild(bar); box.appendChild(b);
+      l.textContent = month ? (i % 7 ? '' : i + 1) : 'LMMGVSD'[i];
+      x.appendChild(l);
+    });
+    head();
+    fill('topA', D.topArtists, function(a){ return item(a.n, '', time(a.ms), a.ms / D.topArtists[0].ms); });
+    fill('topS', D.topSongs, function(s){ return item(s.t, s.a, many(s.c, 'ascolto', 'ascolti')); });
+    fill('hist', D.recent, function(p){ return item(p.t, p.a, when(p.at)); });
+    var none = !D.recent.length;
+    el('lists').hidden = none;
+    el('noList').hidden = !none;
+    el('noList').textContent = D.older || back ? 'Nessun ascolto in questo periodo.' : 'Ascolta la musica come sempre: qui trovi minuti, artisti e brani più ascoltati. I dati restano sul telefono.';
+    el('wipe').hidden = none && !D.older && !back;
+  }
+  function load(force){
+    if (!el('t-ascolti').classList.contains('on')) return;
+    var raw = call('getListens', !!month, back) || '{}';
+    if (raw === seen && !force) return;
+    seen = raw;
+    try { D = JSON.parse(raw); } catch (e) { D = {}; }
+    if (D.days) draw();
+  }
+  function go(){ picked = -1; load(true); }
+  all('#perSeg button', function(b){ b.onclick = function(){
+    month = Number(b.dataset.v); back = 0;
+    all('#perSeg button', function(x){ x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    go();
+  }; });
+  el('perSeg').firstElementChild.classList.add('on');
+  el('perOld').onclick = function(){ back++; go(); };
+  el('perNew').onclick = function(){ if (back) back--; go(); };
+  el('wipe').onclick = function(){ openDlg('wipeD', this); };
+  el('wipeYes').onclick = function(){ call('clearListens'); back = 0; picked = -1; closeDlg(); setTimeout(load, 300); };
+  setInterval(load, 20000);
+  return load;
+})();
+
+// ---- Visualizer
+window.visualChanged = (function(){
+  var V = {on: false, shape: 'bars', color: 'cover', one: '#2fc8ff', many: ['#2fc8ff', '#a98bff', '#ff5c8a'], blend: true, height: 90, bottom: 0, width: 100, opacity: 70, count: 40, hear: true, draw: true};
+  var ONE = [['#2fc8ff', 'Azzurro'], ['#3ddc84', 'Verde'], ['#ffc53d', 'Giallo'], ['#ff7a45', 'Arancio'], ['#ff5c8a', 'Rosa'], ['#a98bff', 'Viola'], ['#ffffff', 'Bianco']];
+  var SETS = [['Arcobaleno', '#ff5a5f', '#ffc53d', '#3ddc84', '#2fc8ff', '#a98bff', '#ff5c8a'], ['Tramonto', '#ffc53d', '#ff7a45', '#ff3d7f', '#7b3dff'], ['Oceano', '#2ef2d6', '#2fc8ff', '#3d6bff'], ['Neon', '#00f0ff', '#7b5cff', '#ff3df2'], ['Fuoco', '#ff3b30', '#ff7a45', '#ffd84d']];
+  var MAX = 6;
+  function grad(l){ return 'linear-gradient(90deg,' + l.join(',') + ')'; }
+  function save(){ call('setVisual', JSON.stringify(V)); }
+  function pick(id, v){ all('#' + id + ' [data-v]', function(b){ var on = b.getAttribute('data-v') === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+  function dot(box, cls, color, label, click){
+    var b = document.createElement('button');
+    b.className = 'dot ' + cls;
+    if (color) b.style.setProperty('--c', color);
+    b.setAttribute('aria-label', label);
+    b.onclick = click;
+    box.appendChild(b);
+    return b;
+  }
+  // Uno slider con nome e valore, come gli altri dell'app.
+  function slider(box, label, min, max, step, unit, get, set){
+    var l = document.createElement('div'), n = document.createElement('span'), v = document.createElement('b'), s = document.createElement('input'), last;
+    l.className = box.children.length || box.id === 'vStyleS' ? 'lab gap' : 'lab';
+    n.textContent = label; l.appendChild(n); l.appendChild(v);
+    s.type = 'range'; s.className = 'sl'; s.min = min; s.max = max; s.step = step;
+    s.setAttribute('aria-label', label);
+    box.appendChild(l); box.appendChild(s);
+    function show(){ s.style.setProperty('--f', (s.value - min) / (max - min)); v.textContent = s.value + unit; }
+    s.oninput = function(){
+      show();
+      if (s.value === last) return;
+      last = s.value;
+      call('sliderHaptic', Number(last), min, max, unit === '%');
+      set(Number(last));
+    };
+    return function(){ s.value = get(); last = s.value; show(); };
+  }
+  function param(box, label, key, min, max, step, unit){
+    return slider(el(box), label, min, max, step, unit, function(){ return V[key]; }, function(x){ V[key] = x; save(); });
+  }
+  var shows = [
+    param('vStyleS', 'Quantità', 'count', 10, 80, 2, ''),
+    param('vStyleS', 'Altezza', 'height', 30, 240, 5, ''),
+    param('vStyleS', 'Opacità', 'opacity', 20, 80, 5, '%'),
+    param('vPlaceS', 'Distanza dal fondo', 'bottom', 0, 300, 2, ''),
+    param('vPlaceS', 'Larghezza', 'width', 30, 100, 5, '%')
+  ];
+
+  // Finestra del colore: tonalità, intensità e luminosità.
+  var C = {h: 0, s: 0, v: 0}, done = null;
+  function hex(){
+    var f = function(n){ var k = (n + C.h / 60) % 6, x = C.v / 100 * (1 - C.s / 100 * Math.max(0, Math.min(k, 4 - k, 1))); return ('0' + Math.round(x * 255).toString(16)).slice(-2); };
+    return '#' + f(5) + f(3) + f(1);
+  }
+  function from(c){
+    var r = parseInt(c.slice(1, 3), 16) / 255, g = parseInt(c.slice(3, 5), 16) / 255, b = parseInt(c.slice(5), 16) / 255, m = Math.max(r, g, b), d = m - Math.min(r, g, b);
+    C.v = Math.round(m * 100);
+    C.s = m ? Math.round(d / m * 100) : 0;
+    C.h = d ? Math.round(60 * (m === r ? (g - b) / d + 6 : m === g ? (b - r) / d + 2 : (r - g) / d + 4)) % 360 : 0;
+  }
+  function box(){ el('colBox').style.background = hex(); }
+  var cs = [['Tonalità', 'h', 359, '°'], ['Intensità', 's', 100, '%'], ['Luminosità', 'v', 100, '%']].map(function(x){
+    return slider(el('colS'), x[0], 0, x[2], 1, x[3], function(){ return C[x[1]]; }, function(n){ C[x[1]] = n; box(); });
+  });
+  function choose(color, opener, set, remove){
+    from(color);
+    cs.forEach(function(f){ f(); });
+    box();
+    done = set;
+    el('colDel').hidden = !remove;
+    el('colDel').onclick = function(){ closeDlg(); remove(); };
+    openDlg('col', opener);
+  }
+  el('colOk').onclick = function(){ var c = hex(); closeDlg(); done(c); };
+
+  function changed(){ save(); draw(); }
+  function draw(){
+    pick('vOn', V.on ? 1 : 0);
+    pick('vColor', V.color);
+    pick('vShape', V.shape);
+    pick('vBlend', V.blend);
+    el('vOneBox').hidden = V.color !== 'one';
+    el('vManyBox').hidden = V.color !== 'many';
+    var one = el('vOne'), known = false;
+    one.textContent = '';
+    ONE.forEach(function(c){
+      var on = c[0] === V.one;
+      known = known || on;
+      dot(one, on ? 'on' : '', c[0], c[1], function(){ V.one = c[0]; changed(); }).setAttribute('aria-pressed', on);
+    });
+    if (!known) dot(one, 'on', V.one, 'Il tuo colore', function(){ mine(this); }).setAttribute('aria-pressed', true);
+    else dot(one, 'add', '', 'Scegli un altro colore', function(){ mine(this); }).innerHTML = PLUS;
+    var many = el('vMany');
+    many.textContent = '';
+    V.many.forEach(function(c, i){
+      dot(many, '', c, 'Colore ' + (i + 1), function(){
+        choose(c, this, function(n){ V.many[i] = n; changed(); }, V.many.length > 2 ? function(){ V.many.splice(i, 1); changed(); } : null);
+      });
+    });
+    if (V.many.length < MAX) dot(many, 'add', '', 'Aggiungi un colore', function(){
+      choose('#ffc53d', this, function(n){ V.many.push(n); changed(); });
+    }).innerHTML = PLUS;
+    shows.forEach(function(f){ f(); });
+    state();
+  }
+  var PLUS = '<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>';
+  function mine(b){ choose(V.one, b, function(n){ V.one = n; changed(); }); }
+  SETS.forEach(function(s){ dot(el('vSets'), 'grad', grad(s.slice(1)), s[0], function(){ V.many = s.slice(1); changed(); }); });
+  function seg(id, set){ all('#' + id + ' [data-v]', function(b){ b.onclick = function(){ set(b.getAttribute('data-v')); changed(); }; }); }
+  seg('vOn', function(v){ V.on = v === '1'; });
+  seg('vColor', function(v){ V.color = v; });
+  seg('vShape', function(v){ V.shape = v; });
+  seg('vBlend', function(v){ V.blend = v === 'true'; });
+
+  var NOTE = {
+    off: 'In fondo allo schermo, sopra qualsiasi app, mentre suona la musica. Puoi continuare a toccare quello che c’è sotto.',
+    permission: 'Acceso, ma mancano ancora i permessi qui sopra.',
+    waiting: 'Acceso. Compare appena fai partire un brano.',
+    live: 'Acceso: segue la musica che stai ascoltando.',
+    silent: 'La musica va, ma Android non passa il suono a Wavely, quindi resta fermo. Prova a mettere in pausa e riprendere. Se non basta, attiva la dissolvenza tra i brani o l’equalizzatore in Metrolist.'
+  };
+  function state(){
+    el('vAsk').hidden = !V.on || V.hear && V.draw;
+    el('vDraw').hidden = V.draw;
+    el('vHear').hidden = V.hear;
+    el('vNote').textContent = NOTE[V.on ? call('getVisualState') || 'waiting' : 'off'] || '';
+  }
+  function open(){ return el('t-visualizer').classList.contains('on'); }
+  setInterval(function(){ if (open()) state(); }, 1500);
+  return function(){
+    if (!open()) return;
+    try { var o = JSON.parse(call('getVisual') || '{}'); for (var k in o) V[k] = o[k]; } catch (e) {}
+    draw();
+  };
 })();
 
 // ---- Impostazioni

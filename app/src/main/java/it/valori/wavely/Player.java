@@ -64,19 +64,35 @@ final class Player {
     private String artKey = "";
     private Bitmap art;
     private int artVersion;
-    private String lastFix = "";
     private int coverAccent = Prefs.DEFAULT_ACCENT;
     private Output output;
+    private final ListenClock clock;
 
     private Player(Context c) {
         context = c;
         sessions = c.getSystemService(MediaSessionManager.class);
         audio = c.getSystemService(AudioManager.class);
+        Listens listens = Listens.get(c);
+        clock = new ListenClock(listens::save);
+        clock.resume(listens.latest());
     }
 
     // ---- Avvio
 
     private final MediaSessionManager.OnActiveSessionsChangedListener onSessions = list -> choose(list);
+
+    /** Android scorda chi ascolta le sessioni quando l'accesso alle notifiche viene tolto: appena torna ci si registra di nuovo. */
+    void restart() {
+        if (started) {
+            sessions.removeOnActiveSessionsChangedListener(onSessions);
+            try {
+                sessions.addOnActiveSessionsChangedListener(onSessions, MusicListener.component(context), main);
+            } catch (SecurityException e) {
+                // ci riprova la prossima connessione
+            }
+        }
+        start();
+    }
 
     /** Comincia a seguire i player. Si può chiamare più volte: senza permesso non fa niente. */
     void start() {
@@ -102,6 +118,7 @@ final class Player {
             screenOn = Intent.ACTION_SCREEN_ON.equals(i.getAction());
             if (screenOn) changed();
             else tick();
+            Visual.get(context).update();
         }
     };
 
@@ -243,19 +260,32 @@ final class Player {
         if (pkg != null && !pkg.equals(Prefs.of(context).getString("lastPlayer", null))) {
             Prefs.of(context).edit().putString("lastPlayer", pkg).apply();
         }
+        listen();
+        SleepTimer.check(context);
         readArt();
-        if (active() && SessionRules.isMetrolist(packageName()) && likeAction() != null) {
-            // Il cuore è cambiato in Metrolist (o con un altro comando) e l'elenco non lo sa ancora.
-            Metrolist m = Metrolist.get(context);
-            boolean on = liked();
-            String now = title() + "\n" + artist() + "\n" + on;
-            // Una volta sola per brano e stato: se nell'elenco il titolo è scritto diversamente non si rilegge all'infinito.
-            if (m.synced() && on != m.has(title(), artist()) && !now.equals(lastFix)) m.toggled(title(), artist(), on);
-            lastFix = now;
-        }
+        Visual.get(context).update();
         MusicWidget.updateAll(context);
         if (listener != null) listener.onPlayer();
         tick();
+    }
+
+    /** Quanto si ascolta: si misura a ogni cambio e, mentre la musica va, ogni tanto. */
+    private void listen() {
+        main.removeCallbacks(measure);
+        String app = packageName();
+        clock.sample(SystemClock.elapsedRealtime(), System.currentTimeMillis(), title(), artist(), app == null ? "" : app,
+                sounding(), position(), duration());
+        if (sounding()) main.postDelayed(measure, 20000);
+    }
+
+    private final Runnable measure = this::listen;
+
+    /** Cancella la cronologia; il brano in ascolto riparte da zero. */
+    void forgetListens() {
+        clock.forget();
+        Listens.get(context).clear();
+        listen();
+        changed();
     }
 
     /** I player mandano più avvisi di fila per lo stesso cambio: se ne fa uno solo. */
@@ -397,6 +427,43 @@ final class Player {
         return current != null && moving(current);
     }
 
+    /** Suona davvero: non sta caricando né saltando. */
+    private boolean sounding() {
+        PlaybackState s = current == null ? null : current.getPlaybackState();
+        return s != null && s.getState() == PlaybackState.STATE_PLAYING;
+    }
+
+    /** La musica esce da questo telefono (o dalle sue cuffie) e lo schermo è acceso. */
+    boolean audible() {
+        return screenOn && playing() && (current.getPlaybackInfo() == null
+                || current.getPlaybackInfo().getPlaybackType() == MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL);
+    }
+
+    boolean screenOn() {
+        return screenOn;
+    }
+
+    int coverColor() {
+        return coverAccent;
+    }
+
+    /** Quanto manca alla fine del brano in ms, alla velocità attuale; -1 se è in pausa o non si sa. */
+    long remaining() {
+        if (!sounding() || duration() <= 0) return -1;
+        float speed = current.getPlaybackState().getPlaybackSpeed();
+        return Math.round(Math.max(0, duration() - position()) / (speed > 0 ? speed : 1));
+    }
+
+    /** Fermo in fondo al brano: la coda è finita. */
+    boolean finished() {
+        return !playing() && duration() > 0 && position() >= duration() - 1000;
+    }
+
+    /** Mette in pausa tutti i player seguiti che suonano. */
+    void pauseAll() {
+        for (MediaController c : watched) if (moving(c)) c.getTransportControls().pause();
+    }
+
     private String text(String... keys) {
         MediaMetadata m = current == null ? null : current.getMetadata();
         if (m == null) return "";
@@ -513,20 +580,28 @@ final class Player {
         return m == null ? null : m.getRating(MediaMetadata.METADATA_KEY_USER_RATING);
     }
 
+    /** Il nome dell'icona di un pulsante: non dipende dalla lingua di Metrolist, il testo sì. */
+    private static String iconName(Context c, String pkg, int icon) {
+        try {
+            return c.getPackageManager().getResourcesForApplication(pkg).getResourceEntryName(icon);
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return "";
+        }
+    }
+
     private int likeState(PlaybackState.CustomAction a) {
         if (a == null) return -1;
         String pkg = packageName();
         return SessionRules.isMetrolist(pkg)
-                ? SessionRules.metrolistLike(Metrolist.iconName(context, pkg, a.getIcon()), a.getAction(), a.getName())
+                ? SessionRules.metrolistLike(iconName(context, pkg, a.getIcon()), a.getAction(), a.getName())
                 : SessionRules.likeState(a.getAction(), a.getName());
     }
 
-    /** Se il player dice com'è il brano vale quello che dice lui, altrimenti l'elenco di Wavely. */
+    /** Se il player dice com'è il brano vale quello che dice lui, altrimenti quello che ricorda Wavely. */
     boolean liked() {
         PlaybackState.CustomAction a = likeAction();
         int known = likeState(a);
         if (known >= 0) return known == 1;
-        if (SessionRules.isMetrolist(packageName())) return Metrolist.get(context).has(title(), artist());
         Rating r = rating();
         if (r != null && r.isRated()) {
             if (r.getRatingStyle() == Rating.RATING_HEART) return r.hasHeart();
@@ -550,8 +625,7 @@ final class Player {
         } else if (a != null) {
             current.getTransportControls().sendCustomAction(a, a.getExtras());
         }
-        if (metrolist) Metrolist.get(context).toggled(title(), artist(), on);
-        else Favorites.set(context, title(), artist(), packageName(), on);
+        Favorites.set(context, title(), artist(), packageName(), on);
         changed();
     }
 
@@ -567,7 +641,7 @@ final class Player {
     /** 0 spenta, 1 un brano, 2 tutti, 3 gruppo; -1 se il player non lo dice. */
     int repeatMode() {
         PlaybackState.CustomAction a = SessionRules.isMetrolist(packageName()) ? repeatAction() : null;
-        int label = a == null ? -1 : SessionRules.metrolistRepeat(Metrolist.iconName(context, packageName(), a.getIcon()), a.getName());
+        int label = a == null ? -1 : SessionRules.metrolistRepeat(iconName(context, packageName(), a.getIcon()), a.getName());
         if (label >= 0) return label;
         try {
             return compat != null && compat.isSessionReady() ? compat.getRepeatMode() : -1;
