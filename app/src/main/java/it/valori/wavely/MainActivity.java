@@ -53,6 +53,8 @@ public class MainActivity extends Activity implements Player.Listener {
         super.onCreate(state);
         // Elenco dei «mi piace» delle versioni fino alla 1.2.2: non serve più.
         deleteFile("metrolist.json");
+        Installer.cleanup(this);
+        Installer.setListener(download);
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.setWebViewClient(new WebViewClient() {
@@ -96,6 +98,8 @@ public class MainActivity extends Activity implements Player.Listener {
         Visual.get(this).update();
         onPlayer();
         js("window.visualChanged && visualChanged()");
+        Installer.onResume(this);
+        Updates.check(this, false, this::pushUpdates);
     }
 
     @Override
@@ -116,6 +120,7 @@ public class MainActivity extends Activity implements Player.Listener {
 
     @Override
     protected void onDestroy() {
+        Installer.clearListener(download);
         web.destroy();
         super.onDestroy();
     }
@@ -130,6 +135,30 @@ public class MainActivity extends Activity implements Player.Listener {
     private void js(String code) {
         web.evaluateJavascript(code, null);
     }
+
+    // ---- Aggiornamenti
+
+    /** Manda alla pagina lo stato degli aggiornamenti. Si può chiamare da qualsiasi thread. */
+    private void pushUpdates() {
+        runOnUiThread(() -> {
+            if (!isDestroyed()) js("window.updateChanged && updateChanged(" + Updates.json(this) + ")");
+        });
+    }
+
+    private final Installer.Listener download = new Installer.Listener() {
+        @Override
+        public void changed(boolean full) {
+            pushUpdates();
+        }
+
+        /** Scaricato: l'installazione parte da sola solo se Wavely è ancora davanti. */
+        @Override
+        public void launch() {
+            runOnUiThread(() -> {
+                if (visible) Installer.install(MainActivity.this);
+            });
+        }
+    };
 
     @Override
     public void onPlayer() {
@@ -217,6 +246,39 @@ public class MainActivity extends Activity implements Player.Listener {
         public void setTheme(String theme) {
             Theme.set(MainActivity.this, theme);
             runOnUiThread(MainActivity.this::applyChrome);
+        }
+
+        @JavascriptInterface
+        public String getUpdates() {
+            return Updates.json(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setAutoUpdates(boolean on) {
+            Updates.setAuto(MainActivity.this, on);
+        }
+
+        /** L'avviso per questa versione è stato visto: per un giorno non si ripete. */
+        @JavascriptInterface
+        public void updateSeen() {
+            Updates.seen(MainActivity.this);
+        }
+
+        /** "check", "start", "cancel", "install", "settings" o "page". */
+        @JavascriptInterface
+        public void updateDo(String what) {
+            runOnUiThread(() -> {
+                MainActivity a = MainActivity.this;
+                switch (what) {
+                    case "check": Updates.check(a, true, a::pushUpdates); break;
+                    case "start": Updates.download(a); break;
+                    case "cancel": Installer.cancel(a); break;
+                    case "install": Installer.install(a); break;
+                    case "settings": Installer.openSettings(a); break;
+                    case "page": launch(new Intent(Intent.ACTION_VIEW, Uri.parse(Updates.page(a)))); break;
+                    default: break;
+                }
+            });
         }
 
         /** La lingua in uso, per esempio "it". */

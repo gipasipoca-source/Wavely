@@ -372,7 +372,7 @@ final class Player {
         for (String k : new String[]{MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_ART_URI,
                 MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI}) {
             String u = m.getString(k);
-            // Solo immagini già sul telefono: l'app non ha il permesso di rete.
+            // Solo immagini già sul telefono: l'app usa la rete soltanto per i suoi aggiornamenti.
             if (u != null && (u.startsWith("content:") || u.startsWith("android.resource:"))) return u;
         }
         return null;
