@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Il minimo possibile: nessun evento, nessuna lettura dello schermo, nessun gesto. Serve solo il permesso di disegnare sopra il blocco. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackVisual"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/lock_description"
+    android:isAccessibilityTool="false"
+    android:settingsActivity="it.valori.wavely.MainActivity"
+    android:summary="@string/lock_summary" />

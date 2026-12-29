@@ -65,6 +65,7 @@ final class Player {
     private Bitmap art;
     private int artVersion;
     private int coverAccent = Prefs.DEFAULT_ACCENT;
+    private int[] coverMany = Vivid.waves(Prefs.DEFAULT_ACCENT);
     private CoverColors coverColors = CoverColors.NONE;
     private Output output;
     private final ListenClock clock;
@@ -104,6 +105,7 @@ final class Player {
                 screenOn = context.getSystemService(PowerManager.class).isInteractive();
                 IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
                 f.addAction(Intent.ACTION_SCREEN_OFF);
+                f.addAction(Intent.ACTION_USER_PRESENT);
                 context.registerReceiver(onScreen, f);
                 audio.registerAudioDeviceCallback(onDevices, main);
             } catch (SecurityException e) {
@@ -116,7 +118,7 @@ final class Player {
     private final BroadcastReceiver onScreen = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
-            screenOn = Intent.ACTION_SCREEN_ON.equals(i.getAction());
+            screenOn = !Intent.ACTION_SCREEN_OFF.equals(i.getAction());
             if (screenOn) changed();
             else tick();
             Visual.get(context).update();
@@ -383,7 +385,9 @@ final class Player {
         if (b == art || b != null && art != null && b.sameAs(art)) return;
         art = b;
         artVersion++;
-        coverAccent = Artwork.accent(b);
+        int[] pixels = b == null ? null : Vivid.pixels(b);
+        coverAccent = b == null ? Prefs.DEFAULT_ACCENT : Vivid.accent(pixels, Prefs.DEFAULT_ACCENT);
+        coverMany = b == null ? Vivid.waves(Prefs.DEFAULT_ACCENT) : Vivid.many(pixels);
         coverColors = CoverColors.of(b);
     }
 
@@ -452,6 +456,10 @@ final class Player {
 
     int coverColor() {
         return coverAccent;
+    }
+
+    int[] coverMany() {
+        return coverMany;
     }
 
     /** Quanto manca alla fine del brano in ms, alla velocità attuale; -1 se è in pausa o non si sa. */

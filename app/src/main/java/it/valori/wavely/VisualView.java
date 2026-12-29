@@ -16,6 +16,7 @@ final class VisualView extends View {
     private VisualStyle style = new VisualStyle();
     private int[] colors = {0xFFFFFFFF};
     private float[] level = new float[0];
+    private float gain = 1;
     private Shader shader;
 
     VisualView(Context c) {
@@ -26,15 +27,17 @@ final class VisualView extends View {
         paint.setStrokeJoin(Paint.Join.ROUND);
     }
 
-    void style(VisualStyle s, int cover) {
+    void style(VisualStyle s, int cover, int[] covers) {
         style = s;
-        colors = s.colors(cover);
+        colors = s.colors(cover, covers);
         shader = null;
         invalidate();
     }
 
-    void level(float[] l) {
+    /** @param g quanta parte dell'altezza usare, da 0 a 1 */
+    void level(float[] l, float g) {
         level = l;
+        gain = g;
         invalidate();
     }
 
@@ -54,8 +57,8 @@ final class VisualView extends View {
             for (int i = 0; i < n; i++) {
                 paint.setColor(style.blend ? VisualStyle.blend(colors, n == 1 ? 0 : (float) i / (n - 1)) : colors[i % colors.length]);
                 float x = step * i + (step - thick) / 2;
-                if ("dots".equals(style.shape)) dots(canvas, x, thick, step, level[i], h);
-                else bar(canvas, x, thick, level[i], h);
+                if ("dots".equals(style.shape)) dots(canvas, x, thick, step, level[i] * gain, h);
+                else bar(canvas, x, thick, level[i] * gain, h);
             }
         }
     }
@@ -96,10 +99,10 @@ final class VisualView extends View {
         boolean line = "line".equals(style.shape);
         float pad = line ? 2 * density : 0, room = h - 2 * pad, step = (float) w / (n - 1);
         path.rewind();
-        float x0 = 0, y0 = h - pad - level[0] * room;
+        float x0 = 0, y0 = h - pad - level[0] * gain * room;
         path.moveTo(0, y0);
         for (int i = 1; i < n; i++) {
-            float x = step * i, y = h - pad - level[i] * room, mid = (x0 + x) / 2;
+            float x = step * i, y = h - pad - level[i] * gain * room, mid = (x0 + x) / 2;
             path.cubicTo(mid, y0, mid, y, x, y);
             x0 = x;
             y0 = y;

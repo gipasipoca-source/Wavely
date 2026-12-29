@@ -23,4 +23,6 @@
     <string name="open_permissions">Open Permissions, then Microphone, and allow it</string>
     <string name="pin_by_hand">Touch and hold the Home screen, choose Widgets and look for Wavely</string>
     <string name="preview_song">Your song  •  Artist</string>
+    <string name="lock_summary">Shows the visualizer on the lock screen</string>
+    <string name="lock_description">Wavely uses this service only to draw the visualizer above the lock screen while music plays. It does not read the screen, does not see what you type and does not tap anything.</string>
 </resources>

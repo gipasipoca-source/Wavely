@@ -1,0 +1,16 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="100dp" android:height="24dp" android:viewportWidth="100" android:viewportHeight="24">
+            <path android:name="b" android:fillColor="#FFFFFFFF" android:fillAlpha="0.95" android:pathData="M0,24C12.6,24 16.8,8.5 28,10.0C43.2,11.5 50.8,17.0 66,17.0C79.6,17.0 86.4,24 100,24L0,24z" />
+        </vector>
+    </aapt:attr>
+    <target android:name="b">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="pathData" android:valueType="pathType"
+                android:duration="3100" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:valueFrom="M0,24C12.6,24 16.8,8.5 28,10.0C43.2,11.5 50.8,17.0 66,17.0C79.6,17.0 86.4,24 100,24L0,24z"
+                android:valueTo="M0,24C18.0,24 24.0,20.5 40,18.0C52.8,15.5 59.2,6.0 72,6.0C83.2,6.0 88.8,24 100,24L0,24z" />
+        </aapt:attr>
+    </target>
+</animated-vector>

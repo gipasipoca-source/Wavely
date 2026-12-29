@@ -22,4 +22,6 @@
     <string name="open_permissions">Apri Autorizzazioni, poi Microfono, e consentilo</string>
     <string name="pin_by_hand">Tieni premuto sulla Home, scegli Widget e cerca Wavely</string>
     <string name="preview_song">Il tuo brano  •  Artista</string>
+    <string name="lock_summary">Mostra il visualizer sulla schermata di blocco</string>
+    <string name="lock_description">Wavely usa questo servizio solo per disegnare il visualizer sopra la schermata di blocco mentre suona la musica. Non legge lo schermo, non vede quello che scrivi e non tocca niente.</string>
 </resources>

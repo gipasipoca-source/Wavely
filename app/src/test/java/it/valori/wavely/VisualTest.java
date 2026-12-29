@@ -85,13 +85,28 @@ public class VisualTest {
     }
 
     @Test
+    public void lAltezzaSegueIlVolume() {
+        assertEquals(0, VisualStyle.gain(0, 15), 0);
+        assertEquals(1, VisualStyle.gain(15, 15), .001f);
+        float before = 0;
+        for (int v = 1; v <= 15; v++) {
+            assertTrue(VisualStyle.gain(v, 15) > before);
+            before = VisualStyle.gain(v, 15);
+        }
+        assertFalse(VisualStyle.parse("{\"on\":true}").lock);
+        assertTrue(VisualStyle.parse(VisualStyle.parse("{\"lock\":true}").json()).lock);
+    }
+
+    @Test
     public void coloriDallaCopertinaUnoSoloOPiuDiUno() {
         VisualStyle v = new VisualStyle();
-        assertArrayEquals(new int[]{0xFF123456}, v.colors(0xFF123456));
+        assertArrayEquals(new int[]{0xFF123456}, v.colors(0xFF123456, v.many));
         v.color = "one";
-        assertArrayEquals(new int[]{v.one}, v.colors(0xFF123456));
+        assertArrayEquals(new int[]{v.one}, v.colors(0xFF123456, v.many));
         v.color = "many";
-        assertArrayEquals(v.many, v.colors(0xFF123456));
+        assertArrayEquals(v.many, v.colors(0xFF123456, null));
+        v = VisualStyle.parse("{\"color\":\"covers\"}");
+        assertArrayEquals(Vivid.GREYS, v.colors(0xFF123456, Vivid.GREYS));
         int[] two = {0xFF000000, 0xFFFF0064};
         assertEquals(two[0], VisualStyle.blend(two, 0));
         assertEquals(two[1], VisualStyle.blend(two, 1));

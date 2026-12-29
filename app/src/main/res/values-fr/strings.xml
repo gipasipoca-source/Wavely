@@ -22,4 +22,6 @@
     <string name="open_permissions">Ouvre Autorisations, puis Micro, et autorise-le</string>
     <string name="pin_by_hand">Appuie longuement sur l’écran d’accueil, choisis Widgets et cherche Wavely</string>
     <string name="preview_song">Ton titre  •  Artiste</string>
+    <string name="lock_summary">Affiche le visualiseur sur l’écran de verrouillage</string>
+    <string name="lock_description">Wavely utilise ce service uniquement pour dessiner le visualiseur sur l’écran de verrouillage pendant la musique. Il ne lit pas l’écran, ne voit pas ce que tu écris et ne touche rien.</string>
 </resources>

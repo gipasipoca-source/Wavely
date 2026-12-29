@@ -72,6 +72,20 @@
                 android:value="ongoing" />
         </service>
 
+        <!-- Visualizer sulla schermata di blocco (facoltativo): si accende a mano in Impostazioni > Accessibilità -->
+        <service
+            android:name=".LockScreen"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lock_screen" />
+        </service>
+
         <!-- Passa l'APK scaricato all'installatore di Android, in sola lettura e solo a lui -->
         <provider
             android:name=".ApkProvider"
