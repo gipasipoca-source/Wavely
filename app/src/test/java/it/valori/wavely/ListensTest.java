@@ -16,6 +16,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @RunWith(RobolectricTestRunner.class)
@@ -99,8 +100,14 @@ public class ListensTest {
     public void sommeEClassifiche() throws Exception {
         LocalDate from = Listens.start(LocalDate.of(2026, 12, 31), false, 0), to = from.plusWeeks(1);
         assertEquals(LocalDate.of(2026, 12, 28), from);
-        assertEquals("28 dicembre – 3 gennaio", Listens.label(from, to, false));
-        assertEquals("novembre 2026", Listens.label(Listens.start(LocalDate.of(2026, 12, 31), true, 1), LocalDate.of(2026, 12, 1), true));
+        assertEquals("28 dicembre – 3 gennaio", Listens.label(from, to, false, Locale.ITALY));
+        assertEquals("December 28 – January 3", Listens.label(from, to, false, Locale.US));
+        assertEquals("28. Dezember – 3. Januar", Listens.label(from, to, false, Locale.GERMAN));
+        assertEquals("21. – 27. Dezember", Listens.label(from.minusWeeks(1), from, false, Locale.GERMAN));
+        assertEquals("28 de diciembre – 3 de enero", Listens.label(from, to, false, new Locale("es")));
+        assertEquals("28 décembre – 3 janvier", Listens.label(from, to, false, Locale.FRENCH));
+        assertEquals("December 21 – 27", Listens.label(from.minusWeeks(1), from, false, Locale.US));
+        assertEquals("novembre 2026", Listens.label(Listens.start(LocalDate.of(2026, 12, 31), true, 1), LocalDate.of(2026, 12, 1), true, Locale.ITALY));
         List<ListenClock.Play> l = new ArrayList<>();
         l.add(play(from.plusDays(6).atTime(23, 59), "Uno", "A", 100_000));
         l.add(play(from.atTime(9, 0), "Uno", "A", 100_000));
@@ -126,10 +133,10 @@ public class ListensTest {
         db.save(p);
         for (int i = 0; i < 100 && db.latest() == null; i++) Thread.sleep(20);
         Thread.sleep(100);
-        JSONObject o = new JSONObject(db.json(false, 0));
+        JSONObject o = new JSONObject(db.json(false, 0, Locale.ITALY));
         assertEquals(60_000, o.getLong("total"));
         assertFalse(o.getBoolean("older"));
-        assertTrue(new JSONObject(db.json(true, 1)).getJSONArray("recent").length() == 0);
+        assertTrue(new JSONObject(db.json(true, 1, Locale.ITALY)).getJSONArray("recent").length() == 0);
         db.clear();
         for (int i = 0; i < 100 && db.latest() != null; i++) Thread.sleep(20);
         assertEquals(null, db.latest());

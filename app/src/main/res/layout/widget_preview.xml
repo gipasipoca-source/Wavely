@@ -74,7 +74,7 @@
                 android:maxLines="1"
                 android:shadowColor="#99000000"
                 android:shadowRadius="4"
-                android:text="Il tuo brano  •  Artista"
+                android:text="@string/preview_song"
                 android:textColor="#FFFFFFFF"
                 android:textSize="14dp" />
         </LinearLayout>

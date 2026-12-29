@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -39,10 +40,13 @@ import java.util.regex.Pattern;
 /** La schermata: come in Voltly è una pagina inclusa nell'app, con un ponte verso Java. Nessuna pagina esterna viene mai aperta qui. */
 public class MainActivity extends Activity implements Player.Listener {
     private static final Pattern COLOR = Pattern.compile("#[0-9a-f]{6}");
+    private static final String PAGE = "file:///android_asset/index.html";
     private static final int HEAR = 1;
     private static long lastCrash = -60000;
     private WebView web;
     private boolean visible;
+    /** La copertina di cui le barre di sistema hanno già il colore (tema "Copertina"). */
+    private int shownArt = -1;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -64,7 +68,7 @@ public class MainActivity extends Activity implements Player.Listener {
             }
         });
         web.addJavascriptInterface(new Bridge(), "app");
-        web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl(PAGE);
         FrameLayout root = new FrameLayout(this);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (Build.VERSION.SDK_INT >= 35) {
@@ -129,6 +133,11 @@ public class MainActivity extends Activity implements Player.Listener {
 
     @Override
     public void onPlayer() {
+        int art = Player.get(this).artVersion();
+        if (visible && art != shownArt && "cover".equals(Theme.get(this))) {
+            shownArt = art;
+            applyChrome();
+        }
         if (visible) js("window.update && update(" + state().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")");
     }
 
@@ -210,6 +219,32 @@ public class MainActivity extends Activity implements Player.Listener {
             runOnUiThread(MainActivity.this::applyChrome);
         }
 
+        /** La lingua in uso, per esempio "it". */
+        @JavascriptInterface
+        public String getLang() {
+            return Lang.get(MainActivity.this);
+        }
+
+        /** La scelta salvata: "auto" o una lingua. */
+        @JavascriptInterface
+        public String getLangPref() {
+            return Lang.pref(MainActivity.this);
+        }
+
+        /** Cambia lingua: aggiorna il widget e ricarica la pagina, riaprendo Dettagli. */
+        @JavascriptInterface
+        public void setLang(String lang) {
+            if (!Lang.valid(lang)) return;
+            Lang.set(MainActivity.this, lang);
+            runOnUiThread(() -> {
+                Player p = Player.get(MainActivity.this);
+                p.refresh();
+                p.changed();
+                // L'indirizzo deve cambiare, altrimenti la pagina non si ricarica.
+                web.loadUrl(PAGE + "?lang=" + lang + "#dettagli");
+            });
+        }
+
         @JavascriptInterface
         public boolean isNight() {
             return Theme.systemNight(MainActivity.this);
@@ -219,6 +254,12 @@ public class MainActivity extends Activity implements Player.Listener {
         public String getDynamicColors() {
             DynamicColors.Result r = dynamicColors(MainActivity.this);
             return r == null ? "" : r.json();
+        }
+
+        /** Le variabili CSS del tema "Copertina". */
+        @JavascriptInterface
+        public String getCoverColors() {
+            return onMain(() -> Player.get(MainActivity.this).coverColors().json(), "");
         }
 
         @JavascriptInterface
@@ -283,7 +324,7 @@ public class MainActivity extends Activity implements Player.Listener {
         /** Gli ascolti della settimana o del mese, "back" periodi fa. */
         @JavascriptInterface
         public String getListens(boolean month, int back) {
-            return Listens.get(MainActivity.this).json(month, Math.max(0, back));
+            return Listens.get(MainActivity.this).json(month, Math.max(0, back), Lang.locale(MainActivity.this));
         }
 
         @JavascriptInterface
@@ -373,7 +414,7 @@ public class MainActivity extends Activity implements Player.Listener {
     public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         if (code != HEAR || results.length == 0) return;
         if (!Visual.canHear(this) && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
-            toast("Apri Autorizzazioni, poi Microfono, e consentilo");
+            toast(Lang.s(this, R.string.open_permissions));
             openInfo();
         }
         Visual.get(this).update();
@@ -388,7 +429,7 @@ public class MainActivity extends Activity implements Player.Listener {
     private void pinWidget() {
         AppWidgetManager m = AppWidgetManager.getInstance(this);
         boolean ok = m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(this, MusicWidget.class), null, null);
-        if (!ok) toast("Tieni premuto sulla Home, scegli Widget e cerca Wavely");
+        if (!ok) toast(Lang.s(this, R.string.pin_by_hand));
     }
 
     // ---- Colori
@@ -398,17 +439,27 @@ public class MainActivity extends Activity implements Player.Listener {
         boolean night = Theme.night(this);
         int bg = night ? Theme.BG_DARK : Theme.BG_LIGHT;
         String t = Theme.get(this);
-        if ("newspaper".equals(t)) bg = night ? Theme.PAPER_DARK : Theme.PAPER_LIGHT;
         if ("futuristic".equals(t)) bg = Theme.FUTURE_BG;
         if ("dynamic".equals(t)) {
             DynamicColors.Result r = dynamicColors(this);
             if (r != null) bg = r.bg;
         }
         Window w = getWindow();
-        w.setBackgroundDrawable(new ColorDrawable(bg));
-        w.setStatusBarColor(bg);
-        w.setNavigationBarColor(bg);
-        web.setBackgroundColor(bg);
+        if ("cover".equals(t)) {
+            // Dietro le barre di sistema continuano i due estremi del gradiente della pagina.
+            CoverColors k = Player.get(this).coverColors();
+            GradientDrawable g = new GradientDrawable();
+            g.setColors(new int[]{k.top, k.top, k.end, k.end}, new float[]{0, .5f, .5f, 1});
+            w.setBackgroundDrawable(g);
+            w.setStatusBarColor(k.top);
+            w.setNavigationBarColor(k.end);
+            web.setBackgroundColor(k.end);
+        } else {
+            w.setBackgroundDrawable(new ColorDrawable(bg));
+            w.setStatusBarColor(bg);
+            w.setNavigationBarColor(bg);
+            web.setBackgroundColor(bg);
+        }
         WindowInsetsController c = w.getInsetsController();
         if (c != null) {
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;

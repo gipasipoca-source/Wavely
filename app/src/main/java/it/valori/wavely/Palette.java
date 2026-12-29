@@ -22,9 +22,9 @@ final class Palette {
     static Palette of(Context c) {
         boolean night = Theme.night(c);
         switch (Theme.get(c)) {
-            case "newspaper":
-                return night ? new Palette(0xFF171410, 0xFFE8DCC0, 0xFFB8AB8E, 0xFF2B251D, 0xFFC9A227, 0xFF171410, 0xFFE8DCC0, 4)
-                        : new Palette(0xFFFBF6E9, 0xFF1A1712, 0xFF5C5344, 0xFFE4D9BE, 0xFF8A6D2F, 0xFFFBF6E9, 0xFF1A1712, 4);
+            case "cover":
+                CoverColors k = Player.get(c).coverColors();
+                return new Palette(k.card, 0xFFFFFFFF, 0xFFC4C4CA, VisualStyle.blend(new int[]{k.card, 0xFFFFFFFF}, .18f), k.accent, 0xFFFFFFFF, 0x1FFFFFFF, 28);
             case "futuristic":
                 return new Palette(0xFF070A1A, 0xFFEAF7FF, 0xFF9BB6C8, 0xFF20232F, 0xFF5CE1FF, 0xFFEAF7FF, 0x8C7FE7FF, 28);
             case "amoled":

@@ -1,0 +1,25 @@
+<resources>
+    <string name="widget_description">La canción que suena, con portada, onda y controles</string>
+    <string name="output">Salida de audio</string>
+    <string name="like">Favorito</string>
+    <string name="previous">Canción anterior</string>
+    <string name="play_pause">Reproducir o pausar</string>
+    <string name="next">Canción siguiente</string>
+    <string name="repeat">Repetir</string>
+    <string name="this_phone">Este teléfono</string>
+    <string name="headphones">Auriculares</string>
+    <string name="cast">Otro dispositivo</string>
+    <string name="nothing_playing">No suena nada</string>
+    <string name="needs_access">Toca para activar Wavely</string>
+    <string name="volume">Volumen</string>
+    <string name="in_use">En uso</string>
+    <string name="tap_to_use">Toca para escuchar aquí</string>
+    <string name="switching">Cambiando…</string>
+    <string name="switch_failed">Android no ha cambiado de dispositivo. Inténtalo de nuevo o comprueba que esté conectado.</string>
+    <string name="switch_permission">Para cambiar de dispositivo desde aquí hace falta el permiso «Dispositivos cercanos». Toca aquí para darlo en Ajustes.</string>
+    <string name="connect">Conectar un dispositivo</string>
+    <string name="fixed_volume">El volumen se ajusta en el dispositivo</string>
+    <string name="open_permissions">Abre Permisos, luego Micrófono, y permítelo</string>
+    <string name="pin_by_hand">Mantén pulsada la pantalla de inicio, elige Widgets y busca Wavely</string>
+    <string name="preview_song">Tu canción  •  Artista</string>
+</resources>

@@ -111,14 +111,14 @@ final class Listens extends SQLiteOpenHelper {
     }
 
     /** I dati della scheda: la settimana (da lunedì) o il mese che sta "back" periodi prima di oggi. */
-    String json(boolean month, int back) {
+    String json(boolean month, int back, Locale locale) {
         ZoneId zone = ZoneId.systemDefault();
         LocalDate today = LocalDate.now(zone), from = start(today, month, back), to = month ? from.plusMonths(1) : from.plusWeeks(1);
         long a = from.atStartOfDay(zone).toInstant().toEpochMilli(), b = to.atStartOfDay(zone).toInstant().toEpochMilli();
         String[] range = {String.valueOf(a), String.valueOf(b)};
         try {
             JSONObject o = summary(read("start >= ? AND start < ?", range, "start DESC"), from, to, zone);
-            o.put("label", label(from, to, month)).put("today", ChronoUnit.DAYS.between(from, today))
+            o.put("label", label(from, to, month, locale)).put("today", ChronoUnit.DAYS.between(from, today))
                     .put("older", !read("start < ?", new String[]{range[0]}, "start DESC LIMIT 1").isEmpty());
             return o.toString();
         } catch (JSONException e) {
@@ -131,11 +131,18 @@ final class Listens extends SQLiteOpenHelper {
                 : today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(back);
     }
 
-    static String label(LocalDate from, LocalDate to, boolean month) {
-        if (month) return DateTimeFormatter.ofPattern("LLLL yyyy", Locale.ITALIAN).format(from);
+    static String label(LocalDate from, LocalDate to, boolean month, Locale locale) {
+        String lang = locale.getLanguage();
+        if (month) return DateTimeFormatter.ofPattern("es".equals(lang) ? "LLLL 'de' yyyy" : "LLLL yyyy", locale).format(from);
         LocalDate end = to.minusDays(1);
-        DateTimeFormatter full = DateTimeFormatter.ofPattern("d MMMM", Locale.ITALIAN);
-        return (from.getMonth() == end.getMonth() ? String.valueOf(from.getDayOfMonth()) : full.format(from)) + " – " + full.format(end);
+        boolean same = from.getMonth() == end.getMonth();
+        if ("en".equals(lang)) {
+            DateTimeFormatter day = DateTimeFormatter.ofPattern("MMMM d", locale);
+            return day.format(from) + " – " + (same ? String.valueOf(end.getDayOfMonth()) : day.format(end));
+        }
+        String number = "de".equals(lang) ? "d." : "d";
+        DateTimeFormatter full = DateTimeFormatter.ofPattern(number + ("es".equals(lang) ? " 'de' MMMM" : " MMMM"), locale);
+        return (same ? DateTimeFormatter.ofPattern(number, locale) : full).format(from) + " – " + full.format(end);
     }
 
     /** Somme, classifiche e ultimi brani. "plays" va dal più recente. */
