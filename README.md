@@ -1,7 +1,7 @@
 # Wavely
 
 Widget per la schermata Home, con la sua app, che mostra e comanda il brano in riproduzione in qualunque player Android.
-Lo stile e i temi sono quelli di [Voltly](https://github.com/gipasipoca-source/Voltly).
+Lo stile è quello di [Voltly](https://github.com/gipasipoca-source/Voltly). Il tema «Copertina» prende il gradiente dai colori del brano in ascolto.
 
 - Copertina di sfondo, uscita audio, titolo, onda animata, tempo, cuore, precedente, pausa, successivo, ripeti.
 - Barra: un tocco salta a quel punto (Android non permette di trascinare dentro un widget; nell'app si può).

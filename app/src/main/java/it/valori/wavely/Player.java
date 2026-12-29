@@ -65,6 +65,7 @@ final class Player {
     private Bitmap art;
     private int artVersion;
     private int coverAccent = Prefs.DEFAULT_ACCENT;
+    private CoverColors coverColors = CoverColors.NONE;
     private Output output;
     private final ListenClock clock;
 
@@ -383,6 +384,7 @@ final class Player {
         art = b;
         artVersion++;
         coverAccent = Artwork.accent(b);
+        coverColors = CoverColors.of(b);
     }
 
     private void load(Uri uri, String key) {
@@ -441,6 +443,11 @@ final class Player {
 
     boolean screenOn() {
         return screenOn;
+    }
+
+    /** I colori del tema "Copertina". */
+    CoverColors coverColors() {
+        return coverColors;
     }
 
     int coverColor() {

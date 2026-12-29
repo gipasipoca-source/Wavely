@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -43,6 +44,8 @@ public class MainActivity extends Activity implements Player.Listener {
     private static long lastCrash = -60000;
     private WebView web;
     private boolean visible;
+    /** La copertina di cui le barre di sistema hanno già il colore (tema "Copertina"). */
+    private int shownArt = -1;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -129,6 +132,11 @@ public class MainActivity extends Activity implements Player.Listener {
 
     @Override
     public void onPlayer() {
+        int art = Player.get(this).artVersion();
+        if (visible && art != shownArt && "cover".equals(Theme.get(this))) {
+            shownArt = art;
+            applyChrome();
+        }
         if (visible) js("window.update && update(" + state().replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")");
     }
 
@@ -219,6 +227,12 @@ public class MainActivity extends Activity implements Player.Listener {
         public String getDynamicColors() {
             DynamicColors.Result r = dynamicColors(MainActivity.this);
             return r == null ? "" : r.json();
+        }
+
+        /** Le variabili CSS del tema "Copertina". */
+        @JavascriptInterface
+        public String getCoverColors() {
+            return onMain(() -> Player.get(MainActivity.this).coverColors().json(), "");
         }
 
         @JavascriptInterface
@@ -398,17 +412,27 @@ public class MainActivity extends Activity implements Player.Listener {
         boolean night = Theme.night(this);
         int bg = night ? Theme.BG_DARK : Theme.BG_LIGHT;
         String t = Theme.get(this);
-        if ("newspaper".equals(t)) bg = night ? Theme.PAPER_DARK : Theme.PAPER_LIGHT;
         if ("futuristic".equals(t)) bg = Theme.FUTURE_BG;
         if ("dynamic".equals(t)) {
             DynamicColors.Result r = dynamicColors(this);
             if (r != null) bg = r.bg;
         }
         Window w = getWindow();
-        w.setBackgroundDrawable(new ColorDrawable(bg));
-        w.setStatusBarColor(bg);
-        w.setNavigationBarColor(bg);
-        web.setBackgroundColor(bg);
+        if ("cover".equals(t)) {
+            // Dietro le barre di sistema continuano i due estremi del gradiente della pagina.
+            CoverColors k = Player.get(this).coverColors();
+            GradientDrawable g = new GradientDrawable();
+            g.setColors(new int[]{k.top, k.top, k.end, k.end}, new float[]{0, .5f, .5f, 1});
+            w.setBackgroundDrawable(g);
+            w.setStatusBarColor(k.top);
+            w.setNavigationBarColor(k.end);
+            web.setBackgroundColor(k.end);
+        } else {
+            w.setBackgroundDrawable(new ColorDrawable(bg));
+            w.setStatusBarColor(bg);
+            w.setNavigationBarColor(bg);
+            web.setBackgroundColor(bg);
+        }
         WindowInsetsController c = w.getInsetsController();
         if (c != null) {
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
