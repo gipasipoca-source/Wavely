@@ -81,13 +81,27 @@ public class CoverColorsTest {
     }
 
     @Test
-    public void chiUsavaGiornalePassaACopertina() {
+    public void chiUsavaUnTemaToltoPassaACopertina() {
         Context c = RuntimeEnvironment.getApplication();
-        Prefs.of(c).edit().putString("theme", "newspaper").apply();
+        for (String old : new String[]{"newspaper", "futuristic"}) {
+            Prefs.of(c).edit().putString("theme", old).apply();
+            assertEquals("cover", Theme.get(c));
+            assertTrue(Theme.night(c));
+            Theme.set(c, "light");
+            Theme.set(c, old);
+            assertEquals("light", Theme.get(c));
+        }
+    }
+
+    @Test
+    public void copertinaPredefinitaSenzaToccareChiHaScelto() {
+        Context c = RuntimeEnvironment.getApplication();
         assertEquals("cover", Theme.get(c));
         assertTrue(Theme.night(c));
-        Theme.set(c, "newspaper");
-        assertEquals("cover", Theme.get(c));
+        for (String t : new String[]{"auto", "light", "dark", "amoled", "dynamic"}) {
+            Theme.set(c, t);
+            assertEquals(t, Theme.get(c));
+        }
     }
 
     @Test

@@ -25,8 +25,6 @@ final class Palette {
             case "cover":
                 CoverColors k = Player.get(c).coverColors();
                 return new Palette(k.card, 0xFFFFFFFF, 0xFFC4C4CA, VisualStyle.blend(new int[]{k.card, 0xFFFFFFFF}, .18f), k.accent, 0xFFFFFFFF, 0x1FFFFFFF, 28);
-            case "futuristic":
-                return new Palette(0xFF070A1A, 0xFFEAF7FF, 0xFF9BB6C8, 0xFF20232F, 0xFF5CE1FF, 0xFFEAF7FF, 0x8C7FE7FF, 28);
             case "amoled":
                 return new Palette(0xFF000000, 0xFFFAFAFF, 0xFF9B9BA4, 0xFF26262C, 0xFF3E91FF, 0xFFFFFFFF, 0x26FFFFFF, 36);
             case "dynamic":
