@@ -21,6 +21,7 @@ Lo stile è quello di [Voltly](https://github.com/gipasipoca-source/Voltly). Il 
 - `Player`: segue le sessioni multimediali e manda i comandi. `SessionRules`: regole pure, con le prove.
 - `ListenClock` e `Listens`: misurano e conservano gli ascolti. `SleepTimer`: il timer.
 - `Vivid`: i colori presi dalla copertina per barra, onde e visualizer. `LockScreen`: il permesso per la schermata di blocco.
+- `KeepAlive`: la notifica fissa che tiene attiva l'app mentre il visualizer è acceso. `Restart`: riparte dopo un riavvio o un aggiornamento.
 - `Visual`: la finestra e la lettura del suono. `Spectrum`: dal suono alle barre. `VisualView`: il disegno. `VisualStyle`: le impostazioni.
 - `Updates`: quando cercare e avvisare. `UpdateChecker`, `UpdateRules`, `ApkDownloader`, `Installer`, `ReleaseNotes`: da Voltly.
 - `MusicWidget`: il widget (`res/layout/widget.xml`, `widget_low.xml` per le altezze piccole).

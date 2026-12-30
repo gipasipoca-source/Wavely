@@ -51,6 +51,7 @@ public class MusicListener extends NotificationListenerService {
     public void onListenerDisconnected() {
         live = null;
         Player.get(this).refresh();
+        wake(getApplicationContext());
     }
 
     @Override

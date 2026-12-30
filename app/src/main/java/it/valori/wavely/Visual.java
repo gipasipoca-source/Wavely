@@ -143,6 +143,8 @@ final class Visual {
         wanted = show;
         if (show && view == null) open();
         move();
+        // Dopo open(): da chiusa, Android lascia avviare il servizio solo se la finestra è già visibile.
+        KeepAlive.sync(context);
         if (view == null) return;
         view.style(style, p.coverColor(), p.coverMany());
         if (!style.on || !canDraw(context) || !p.screenOn()) close();

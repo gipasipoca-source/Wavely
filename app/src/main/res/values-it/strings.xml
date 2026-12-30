@@ -24,4 +24,8 @@
     <string name="preview_song">Il tuo brano  •  Artista</string>
     <string name="lock_summary">Mostra il visualizer sulla schermata di blocco</string>
     <string name="lock_description">Wavely usa questo servizio solo per disegnare il visualizer sopra la schermata di blocco mentre suona la musica. Non legge lo schermo, non vede quello che scrivi e non tocca niente.</string>
+    <string name="keep_channel">Visualizer</string>
+    <string name="keep_title">Visualizer acceso</string>
+    <string name="keep_text">Compare quando suona la musica</string>
+    <string name="keep_off">Spegni</string>
 </resources>

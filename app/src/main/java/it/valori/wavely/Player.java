@@ -119,8 +119,11 @@ final class Player {
         @Override
         public void onReceive(Context c, Intent i) {
             screenOn = !Intent.ACTION_SCREEN_OFF.equals(i.getAction());
-            if (screenOn) changed();
-            else tick();
+            if (screenOn) {
+                // Dopo una lunga pausa un avviso può essersi perso: si rilegge chi sta suonando.
+                MusicListener.wake(context);
+                refresh();
+            } else tick();
             Visual.get(context).update();
         }
     };

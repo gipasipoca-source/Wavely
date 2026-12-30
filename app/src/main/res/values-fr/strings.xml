@@ -24,4 +24,8 @@
     <string name="preview_song">Ton titre  •  Artiste</string>
     <string name="lock_summary">Affiche le visualiseur sur l’écran de verrouillage</string>
     <string name="lock_description">Wavely utilise ce service uniquement pour dessiner le visualiseur sur l’écran de verrouillage pendant la musique. Il ne lit pas l’écran, ne voit pas ce que tu écris et ne touche rien.</string>
+    <string name="keep_channel">Visualiseur</string>
+    <string name="keep_title">Visualiseur activé</string>
+    <string name="keep_text">Il apparaît quand la musique joue</string>
+    <string name="keep_off">Désactiver</string>
 </resources>
