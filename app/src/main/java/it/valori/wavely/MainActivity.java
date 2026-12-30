@@ -542,7 +542,6 @@ public class MainActivity extends Activity implements Player.Listener {
         boolean night = Theme.night(this);
         int bg = night ? Theme.BG_DARK : Theme.BG_LIGHT;
         String t = Theme.get(this);
-        if ("futuristic".equals(t)) bg = Theme.FUTURE_BG;
         if ("dynamic".equals(t)) {
             DynamicColors.Result r = dynamicColors(this);
             if (r != null) bg = r.bg;

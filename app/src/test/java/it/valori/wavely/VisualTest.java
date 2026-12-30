@@ -9,6 +9,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
@@ -85,6 +86,61 @@ public class VisualTest {
     }
 
     @Test
+    public void chiNonHaSceltoNienteParteDaiValoriPredefiniti() {
+        VisualStyle v = VisualStyle.parse("{}");
+        assertEquals("bars", v.shape);
+        assertEquals("covers", v.color);
+        assertEquals(44, v.count);
+        assertEquals(130, v.height);
+        assertEquals(80, v.opacity);
+        // Chi aveva già salvato le sue scelte le ritrova.
+        v = VisualStyle.parse("{\"color\":\"cover\",\"height\":90,\"opacity\":70,\"count\":40}");
+        assertEquals("cover", v.color);
+        assertEquals(90, v.height);
+        assertEquals(70, v.opacity);
+        assertEquals(40, v.count);
+    }
+
+    /** Con la musica alta ogni stile riempie più spazio che nel silenzio; da fermo resta un segno, tranne che per l'onda. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void ogniStileSiDisegna() {
+        android.content.Context c = org.robolectric.RuntimeEnvironment.getApplication();
+        for (String shape : VisualStyle.SHAPES) {
+            VisualStyle s = VisualStyle.parse("{\"shape\":\"" + shape + "\"}");
+            assertEquals(shape, s.shape);
+            int quiet = painted(c, s, 0), loud = painted(c, s, .9f);
+            assertTrue(shape + " " + quiet + " " + loud, loud > quiet && (quiet > 0 || "wave".equals(shape)));
+        }
+    }
+
+    private static int painted(android.content.Context c, VisualStyle s, float v) {
+        VisualView w = new VisualView(c);
+        w.style(s, 0xFFFFFFFF, new int[]{0xFFFF7A00, 0xFFFFD84D});
+        w.layout(0, 0, 400, 130);
+        float[] l = new float[s.count];
+        for (int i = 0; i < l.length; i++) l[i] = v * (i % 5 + 1) / 5;
+        w.level(l, 1);
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(400, 130, android.graphics.Bitmap.Config.ARGB_8888);
+        w.draw(new android.graphics.Canvas(b));
+        int n = 0;
+        for (int y = 0; y < 130; y++) for (int x = 0; x < 400; x++) if (b.getPixel(x, y) >>> 24 > 127) n++;
+        return n;
+    }
+
+    @Test
+    public void iPicchiRestanoPoiScendono() {
+        Peaks p = new Peaks();
+        p.feed(new float[]{.8f}, .03f);
+        p.feed(new float[]{.2f}, .1f);
+        assertEquals(.8f, p.at(0), 0);
+        for (int i = 0; i < 6; i++) p.feed(new float[]{.2f}, .1f);
+        assertTrue(p.at(0) < .8f && p.at(0) >= .2f);
+        for (int i = 0; i < 20; i++) p.feed(new float[]{.2f}, .1f);
+        assertEquals(.2f, p.at(0), 0);
+    }
+
+    @Test
     public void lAltezzaSegueIlVolume() {
         assertEquals(0, VisualStyle.gain(0, 15), 0);
         assertEquals(1, VisualStyle.gain(15, 15), .001f);
@@ -100,6 +156,7 @@ public class VisualTest {
     @Test
     public void coloriDallaCopertinaUnoSoloOPiuDiUno() {
         VisualStyle v = new VisualStyle();
+        v.color = "cover";
         assertArrayEquals(new int[]{0xFF123456}, v.colors(0xFF123456, v.many));
         v.color = "one";
         assertArrayEquals(new int[]{v.one}, v.colors(0xFF123456, v.many));

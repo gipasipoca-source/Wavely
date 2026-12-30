@@ -3,24 +3,24 @@ package it.valori.wavely;
 import android.content.Context;
 import android.content.res.Configuration;
 
-/** Temi dell'app, quelli di Voltly (mancano Dieselpunk e Giornale) più "cover", con i colori della copertina. "auto" segue Android. Il widget non cambia con il tema. */
+/** Temi dell'app, quelli di Voltly (mancano Dieselpunk, Giornale e Futuristico) più "cover", con i colori della copertina, che è quello predefinito. "auto" segue Android. Il widget non cambia con il tema. */
 final class Theme {
     static final int BG_LIGHT = 0xFFF2F2F4, BG_DARK = 0xFF000000;
-    static final int FUTURE_BG = 0xFF04050E;
+    /** Il tema di chi non ne ha mai scelto uno. */
+    static final String DEFAULT = "cover";
 
     private Theme() {
     }
 
     static boolean valid(String t) {
         return "auto".equals(t) || "light".equals(t) || "dark".equals(t) || "amoled".equals(t) || "dynamic".equals(t)
-                || "cover".equals(t) || "futuristic".equals(t);
+                || "cover".equals(t);
     }
 
     static String get(Context c) {
-        String t = Prefs.of(c).getString("theme", "auto");
-        // Fino alla 1.4.0 al posto di "Copertina" c'era "Giornale".
-        if ("newspaper".equals(t)) return "cover";
-        return valid(t) ? t : "auto";
+        String t = Prefs.of(c).getString("theme", DEFAULT);
+        // Chi aveva un tema tolto ("newspaper" fino alla 1.4.0, "futuristic" fino alla 1.8.2) passa a quello predefinito.
+        return valid(t) ? t : DEFAULT;
     }
 
     static void set(Context c, String theme) {
@@ -35,7 +35,6 @@ final class Theme {
         switch (get(c)) {
             case "dark":
             case "amoled":
-            case "futuristic":
             case "cover":
                 return true;
             case "light":

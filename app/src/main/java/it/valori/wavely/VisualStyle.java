@@ -12,19 +12,21 @@ final class VisualStyle {
     static final int MAX_OPACITY = 80;
     static final int MAX_COLORS = 6;
 
+    static final String[] SHAPES = {"bars", "dots", "wave", "line", "mirror", "blocks", "peaks", "ribbon"};
+
     boolean on;
     /** Anche sopra la schermata di blocco (serve LockScreen). */
     boolean lock;
-    /** "bars", "dots", "wave" o "line". */
+    /** Una di SHAPES. */
     String shape = "bars";
     /** "cover", "covers" (più colori della copertina), "one" o "many". */
-    String color = "cover";
+    String color = "covers";
     int one = 0xFF2FC8FF;
     int[] many = {0xFF2FC8FF, 0xFFA98BFF, 0xFFFF5C8A};
     /** Più colori: vero se sfumano uno nell'altro, falso se si alternano barra per barra. */
     boolean blend = true;
     /** Altezza (con il volume al massimo) e distanza dal fondo in dp, larghezza e opacità in percentuale. */
-    int height = 90, bottom = 0, width = 100, opacity = 70, count = 40;
+    int height = 130, bottom = 0, width = 100, opacity = MAX_OPACITY, count = 44;
 
     static VisualStyle of(Context c) {
         return parse(Prefs.of(c).getString("visual", "{}"));
@@ -40,7 +42,7 @@ final class VisualStyle {
         }
         v.on = o.optBoolean("on", false);
         v.lock = o.optBoolean("lock", false);
-        v.shape = pick(o.optString("shape"), v.shape, "bars", "dots", "wave", "line");
+        v.shape = pick(o.optString("shape"), v.shape, SHAPES);
         v.color = pick(o.optString("color"), v.color, "cover", "covers", "one", "many");
         v.one = color(o.optString("one"), v.one);
         JSONArray a = o.optJSONArray("many");
