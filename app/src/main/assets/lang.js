@@ -178,7 +178,13 @@ var TEXTS = {
   "Manca ancora il permesso.": "The permission is still missing.",
   "Altezza massima": "Maximum height",
   "Le barre arrivano all’altezza massima con il volume al massimo: se lo abbassi si abbassano anche loro.": "The bars reach the maximum height at full volume: turn it down and they get lower too.",
-  "Più dalla copertina": "More from the cover"
+  "Più dalla copertina": "More from the cover",
+  "Perché parta sempre": "So that it always starts",
+  "Se non la usi per un po’, il telefono può fermare Wavely e il visualizer non compare.": "If you do not use it for a while, the phone may stop Wavely and the visualizer does not appear.",
+  "Una notifica fissa e silenziosa la tiene attiva. La vedi solo finché il visualizer è acceso.": "A silent, permanent notification keeps it running. You see it only while the visualizer is on.",
+  "Consenti la notifica": "Allow the notification",
+  "Chiedi al telefono di non metterla a riposo per risparmiare batteria.": "Ask the phone not to put it to sleep to save battery.",
+  "Lasciala sempre attiva": "Keep it always active"
  },
  "de": {
   "Per vedere e comandare il brano in ascolto, Android chiede di dare a Wavely l’accesso alle notifiche. Wavely guarda solo quella del player musicale e non manda niente fuori dal telefono.": "Damit Wavely den laufenden Titel anzeigen und steuern kann, verlangt Android den Benachrichtigungszugriff. Wavely sieht nur die Benachrichtigung des Musikplayers an und schickt nichts vom Telefon weg.",
@@ -358,7 +364,13 @@ var TEXTS = {
   "Manca ancora il permesso.": "Die Berechtigung fehlt noch.",
   "Altezza massima": "Maximale Höhe",
   "Le barre arrivano all’altezza massima con il volume al massimo: se lo abbassi si abbassano anche loro.": "Bei voller Lautstärke erreichen die Balken die maximale Höhe: Machst du leiser, werden auch sie niedriger.",
-  "Più dalla copertina": "Mehrere vom Cover"
+  "Più dalla copertina": "Mehrere vom Cover",
+  "Perché parta sempre": "Damit er immer startet",
+  "Se non la usi per un po’, il telefono può fermare Wavely e il visualizer non compare.": "Wenn du Wavely eine Weile nicht benutzt, kann das Telefon die App anhalten und der Visualizer erscheint nicht.",
+  "Una notifica fissa e silenziosa la tiene attiva. La vedi solo finché il visualizer è acceso.": "Eine stille, dauerhafte Benachrichtigung hält sie aktiv. Du siehst sie nur, solange der Visualizer eingeschaltet ist.",
+  "Consenti la notifica": "Benachrichtigung erlauben",
+  "Chiedi al telefono di non metterla a riposo per risparmiare batteria.": "Bitte das Telefon, sie nicht zum Akkusparen in den Ruhezustand zu versetzen.",
+  "Lasciala sempre attiva": "Immer aktiv lassen"
  },
  "fr": {
   "Per vedere e comandare il brano in ascolto, Android chiede di dare a Wavely l’accesso alle notifiche. Wavely guarda solo quella del player musicale e non manda niente fuori dal telefono.": "Pour afficher et commander le titre en cours, Android demande de donner à Wavely l’accès aux notifications. Wavely ne regarde que celle du lecteur de musique et n’envoie rien hors du téléphone.",
@@ -538,7 +550,13 @@ var TEXTS = {
   "Manca ancora il permesso.": "Il manque encore l’autorisation.",
   "Altezza massima": "Hauteur maximale",
   "Le barre arrivano all’altezza massima con il volume al massimo: se lo abbassi si abbassano anche loro.": "Les barres atteignent la hauteur maximale à plein volume : si tu le baisses, elles baissent aussi.",
-  "Più dalla copertina": "Plusieurs de la pochette"
+  "Più dalla copertina": "Plusieurs de la pochette",
+  "Perché parta sempre": "Pour qu’il démarre toujours",
+  "Se non la usi per un po’, il telefono può fermare Wavely e il visualizer non compare.": "Si tu ne l’utilises pas pendant un moment, le téléphone peut arrêter Wavely et le visualiseur n’apparaît pas.",
+  "Una notifica fissa e silenziosa la tiene attiva. La vedi solo finché il visualizer è acceso.": "Une notification fixe et silencieuse la garde active. Tu la vois seulement tant que le visualiseur est activé.",
+  "Consenti la notifica": "Autoriser la notification",
+  "Chiedi al telefono di non metterla a riposo per risparmiare batteria.": "Demande au téléphone de ne pas la mettre en veille pour économiser la batterie.",
+  "Lasciala sempre attiva": "La garder toujours active"
  },
  "es": {
   "Per vedere e comandare il brano in ascolto, Android chiede di dare a Wavely l’accesso alle notifiche. Wavely guarda solo quella del player musicale e non manda niente fuori dal telefono.": "Para ver y controlar la canción que suena, Android pide que des a Wavely acceso a las notificaciones. Wavely solo mira la del reproductor de música y no envía nada fuera del teléfono.",
@@ -718,6 +736,12 @@ var TEXTS = {
   "Manca ancora il permesso.": "Aún falta el permiso.",
   "Altezza massima": "Altura máxima",
   "Le barre arrivano all’altezza massima con il volume al massimo: se lo abbassi si abbassano anche loro.": "Las barras llegan a la altura máxima con el volumen al máximo: si lo bajas, bajan también.",
-  "Più dalla copertina": "Varios de la portada"
+  "Più dalla copertina": "Varios de la portada",
+  "Perché parta sempre": "Para que siempre arranque",
+  "Se non la usi per un po’, il telefono può fermare Wavely e il visualizer non compare.": "Si no la usas durante un rato, el teléfono puede detener Wavely y el visualizador no aparece.",
+  "Una notifica fissa e silenziosa la tiene attiva. La vedi solo finché il visualizer è acceso.": "Una notificación fija y silenciosa la mantiene activa. Solo la ves mientras el visualizador está activado.",
+  "Consenti la notifica": "Permitir la notificación",
+  "Chiedi al telefono di non metterla a riposo per risparmiare batteria.": "Pide al teléfono que no la ponga en reposo para ahorrar batería.",
+  "Lasciala sempre attiva": "Mantenerla siempre activa"
  }
 };

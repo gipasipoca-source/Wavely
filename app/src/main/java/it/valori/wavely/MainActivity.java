@@ -1,6 +1,8 @@
 package it.valori.wavely;
 
 import android.Manifest;
+import android.content.pm.PackageManager;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
@@ -42,7 +44,7 @@ import java.util.regex.Pattern;
 public class MainActivity extends Activity implements Player.Listener {
     private static final Pattern COLOR = Pattern.compile("#[0-9a-f]{6}");
     private static final String PAGE = "file:///android_asset/index.html";
-    private static final int HEAR = 1;
+    private static final int HEAR = 1, NOTIFY = 2;
     private static long lastCrash = -60000;
     private WebView web;
     private boolean visible;
@@ -232,6 +234,8 @@ public class MainActivity extends Activity implements Player.Listener {
                     case "open": openPlayer(); break;
                     case "access": openAccess(); break;
                     case "info": openInfo(); break;
+                    case "notify": askNotify(); break;
+                    case "battery": openBattery(); break;
                     case "widget": pinWidget(); break;
                     case "hear": askHear(); break;
                     case "draw": openDraw(); break;
@@ -308,6 +312,7 @@ public class MainActivity extends Activity implements Player.Listener {
             if (!Lang.valid(lang)) return;
             Lang.set(MainActivity.this, lang);
             runOnUiThread(() -> {
+                KeepAlive.refresh();
                 Player p = Player.get(MainActivity.this);
                 p.refresh();
                 p.changed();
@@ -365,7 +370,8 @@ public class MainActivity extends Activity implements Player.Listener {
             try {
                 return new JSONObject(onMain(() -> Visual.get(MainActivity.this).style().json(), "{}"))
                         .put("hear", Visual.canHear(MainActivity.this)).put("draw", Visual.canDraw(MainActivity.this))
-                        .put("lockOk", LockScreen.allowed(MainActivity.this)).toString();
+                        .put("lockOk", LockScreen.allowed(MainActivity.this)).put("notify", KeepAlive.canNotify(MainActivity.this))
+                        .put("battery", KeepAlive.unlimited(MainActivity.this)).toString();
             } catch (JSONException e) {
                 return "{}";
             }
@@ -482,9 +488,34 @@ public class MainActivity extends Activity implements Player.Listener {
         if (!Visual.canHear(this)) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, HEAR);
     }
 
+    private void askNotify() {
+        if (KeepAlive.canNotify(this)) return;
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFY);
+        } else openNotify();
+    }
+
+    private void openNotify() {
+        launch(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+    }
+
+    /** Android chiede conferma con una sua finestra; se manca, si apre l'elenco. */
+    @SuppressLint("BatteryLife")
+    private void openBattery() {
+        if (!launch(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.fromParts("package", getPackageName(), null))))
+            launch(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+    }
+
     @Override
     public void onRequestPermissionsResult(int code, String[] names, int[] results) {
-        if (code != HEAR || results.length == 0) return;
+        if (results.length == 0) return;
+        if (code == NOTIFY) {
+            if (KeepAlive.canNotify(this)) KeepAlive.refresh();
+            else if (!shouldShowRequestPermissionRationale(names[0])) openNotify();
+            js("window.visualChanged && visualChanged()");
+            return;
+        }
+        if (code != HEAR) return;
         if (!Visual.canHear(this) && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
             toast(Lang.s(this, R.string.open_permissions));
             openInfo();

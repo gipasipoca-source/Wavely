@@ -24,4 +24,8 @@
     <string name="preview_song">Dein Titel  •  Künstler</string>
     <string name="lock_summary">Zeigt den Visualizer auf dem Sperrbildschirm</string>
     <string name="lock_description">Wavely nutzt diesen Dienst nur, um den Visualizer über dem Sperrbildschirm zu zeichnen, während Musik läuft. Er liest den Bildschirm nicht, sieht nicht, was du schreibst, und tippt nichts an.</string>
+    <string name="keep_channel">Visualizer</string>
+    <string name="keep_title">Visualizer ist an</string>
+    <string name="keep_text">Er erscheint, wenn Musik läuft</string>
+    <string name="keep_off">Ausschalten</string>
 </resources>

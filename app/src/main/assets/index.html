@@ -304,6 +304,14 @@ ol li{margin-bottom:8px}
     <div class="seg full" id="vOn" style="margin-bottom:0" role="group" aria-label="Visualizer"><button data-v="0">Spento</button><button data-v="1">Acceso</button></div>
     <p id="vNote" role="status"></p>
   </div>
+  <div class="card pad" id="vKeep" hidden>
+    <h3>Perché parta sempre</h3>
+    <p style="margin-top:8px">Se non la usi per un po’, il telefono può fermare Wavely e il visualizer non compare.</p>
+    <div id="vNotify"><p style="margin-top:14px">Una notifica fissa e silenziosa la tiene attiva. La vedi solo finché il visualizer è acceso.</p>
+      <button class="btn" data-do="notify">Consenti la notifica</button></div>
+    <div id="vBattery"><p style="margin-top:14px">Chiedi al telefono di non metterla a riposo per risparmiare batteria.</p>
+      <button class="btn" data-do="battery">Lasciala sempre attiva</button></div>
+  </div>
   <h2>Schermata di blocco</h2>
   <div class="card pad">
     <div class="seg full" id="vLock" style="margin-bottom:0" role="group" aria-label="Schermata di blocco"><button data-v="false">Spento</button><button data-v="true">Acceso</button></div>
@@ -709,7 +717,7 @@ var drawListens = (function(){
 
 // ---- Visualizer
 window.visualChanged = (function(){
-  var V = {on: false, lock: false, lockOk: false, shape: 'bars', color: 'cover', one: '#2fc8ff', many: ['#2fc8ff', '#a98bff', '#ff5c8a'], blend: true, height: 90, bottom: 0, width: 100, opacity: 70, count: 40, hear: true, draw: true};
+  var V = {on: false, lock: false, lockOk: false, shape: 'bars', color: 'cover', one: '#2fc8ff', many: ['#2fc8ff', '#a98bff', '#ff5c8a'], blend: true, height: 90, bottom: 0, width: 100, opacity: 70, count: 40, hear: true, draw: true, notify: true, battery: true};
   var ONE = [['#2fc8ff', 'Azzurro'], ['#3ddc84', 'Verde'], ['#ffc53d', 'Giallo'], ['#ff7a45', 'Arancio'], ['#ff5c8a', 'Rosa'], ['#a98bff', 'Viola'], ['#ffffff', 'Bianco']];
   var SETS = [['Arcobaleno', '#ff5a5f', '#ffc53d', '#3ddc84', '#2fc8ff', '#a98bff', '#ff5c8a'], ['Tramonto', '#ffc53d', '#ff7a45', '#ff3d7f', '#7b3dff'], ['Oceano', '#2ef2d6', '#2fc8ff', '#3d6bff'], ['Neon', '#00f0ff', '#7b5cff', '#ff3df2'], ['Fuoco', '#ff3b30', '#ff7a45', '#ffd84d']];
   var MAX = 6;
@@ -836,6 +844,9 @@ window.visualChanged = (function(){
     el('vHear').hidden = V.hear;
     el('vLockAsk').hidden = !V.lock || V.lockOk;
     el('vLockNote').textContent = T(!V.lock ? 'Lo mostra anche a telefono bloccato, con lo schermo acceso.' : V.lockOk ? 'Acceso: si vede anche sulla schermata di blocco.' : 'Manca ancora il permesso.');
+    el('vKeep').hidden = !V.on || !V.hear || !V.draw || V.notify && V.battery;
+    el('vNotify').hidden = V.notify;
+    el('vBattery').hidden = V.battery;
     el('vNote').textContent = T(NOTE[V.on ? call('getVisualState') || 'waiting' : 'off'] || '');
   }
   function open(){ return el('t-visualizer').classList.contains('on'); }
