@@ -17,8 +17,8 @@ android {
         // Android 12: da qui un widget può cambiare misura e colore dei suoi elementi (onda e colore d'accento).
         minSdk 31
         targetSdk 36
-        versionCode 12
-        versionName '1.8.1'
+        versionCode 13
+        versionName '1.8.2'
     }
 
     compileOptions {

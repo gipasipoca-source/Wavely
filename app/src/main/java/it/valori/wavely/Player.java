@@ -61,7 +61,7 @@ final class Player {
     private boolean started, screenOn = true, ticking;
     private int ticks;
 
-    private String artKey = "";
+    private String artKey = "", savedKey = "";
     private Bitmap art;
     private int artVersion;
     private int coverAccent = Prefs.DEFAULT_ACCENT;
@@ -77,6 +77,11 @@ final class Player {
         Listens listens = Listens.get(c);
         clock = new ListenClock(listens::save);
         clock.resume(listens.latest());
+        LastCover last = LastCover.read(c);
+        if (last != null) {
+            artKey = savedKey = last.key;
+            show(last.art);
+        }
     }
 
     // ---- Avvio
@@ -332,6 +337,8 @@ final class Player {
     // ---- Copertina
 
     private void readArt() {
+        // Player chiuso o senza brano: resta la copertina dell'ultimo ascoltato.
+        if (!active()) return;
         MediaMetadata m = current == null ? null : current.getMetadata();
         Bitmap b = null;
         String uri = null;
@@ -385,7 +392,15 @@ final class Player {
 
     private void setArt(Bitmap b) {
         main.removeCallbacks(clear);
-        if (b == art || b != null && art != null && b.sameAs(art)) return;
+        boolean same = b == art || b != null && art != null && b.sameAs(art);
+        if (!same || !artKey.equals(savedKey)) {
+            String key = savedKey = artKey;
+            loader.execute(() -> LastCover.save(context, key, b));
+        }
+        if (!same) show(b);
+    }
+
+    private void show(Bitmap b) {
         art = b;
         artVersion++;
         int[] pixels = b == null ? null : Vivid.pixels(b);
