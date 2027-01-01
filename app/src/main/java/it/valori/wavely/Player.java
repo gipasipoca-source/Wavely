@@ -59,7 +59,7 @@ final class Player {
     private MediaControllerCompat compat;
     private Listener listener;
     private boolean started, screenOn = true, ticking;
-    private int ticks;
+    private long outputChecked;
 
     private String artKey = "", savedKey = "";
     private Bitmap art;
@@ -305,12 +305,14 @@ final class Player {
         main.postDelayed(announce, 60);
     }
 
-    private final Runnable second = new Runnable() {
+    private final Runnable step = new Runnable() {
         @Override
         public void run() {
             ticking = false;
             // Il passaggio da cuffie ad altoparlante a volte non dà avvisi: si ricontrolla ogni tanto.
-            if (++ticks % 4 == 0) {
+            long at = SystemClock.elapsedRealtime();
+            if (at - outputChecked > 3500) {
+                outputChecked = at;
                 Output now = Output.now(context, current);
                 if (!now.same(output)) {
                     changed();
@@ -322,15 +324,16 @@ final class Player {
         }
     };
 
-    /** Il widget avanza ogni secondo solo se la musica va, lo schermo è acceso e un widget c'è davvero. */
+    /** Il widget avanza solo se la musica va, lo schermo è acceso e un widget c'è davvero. */
     private void tick() {
         boolean need = playing() && screenOn && MusicWidget.any(context);
         if (!need) {
-            main.removeCallbacks(second);
+            main.removeCallbacks(step);
             ticking = false;
         } else if (!ticking) {
             ticking = true;
-            main.postDelayed(second, 1000 - position() % 1000 + 20);
+            int pace = MusicWidget.pace(context);
+            main.postDelayed(step, pace - position() % 1000 % pace + 20);
         }
     }
 

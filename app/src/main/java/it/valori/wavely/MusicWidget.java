@@ -110,13 +110,38 @@ public class MusicWidget extends AppWidgetProvider {
         m.updateAppWidget(id, build(c, size[0], size[1]));
     }
 
-    /** Solo tempo e barra: un aggiornamento leggero, una volta al secondo. */
+    /** Quante volte al secondo al massimo si sposta il pallino. */
+    private static final int FASTEST = 8;
+    /** Ultimo secondo scritto nel widget. */
+    private static long shown = -1;
+
+    /**
+     * Passi al secondo perché il pallino avanzi di circa un pixel alla volta: con un passo solo, in un brano breve
+     * salterebbe di 7 pixel e si porterebbe dietro l'onda.
+     */
+    static int steps(long durationMs, float barPx) {
+        if (durationMs <= 0) return 1;
+        return (int) Math.max(1, Math.min(FASTEST, Math.ceil(barPx * 1000 / durationMs)));
+    }
+
+    /** Millisecondi tra un passo e l'altro, contando il widget più largo. */
+    static int pace(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int w = 0;
+        for (int id : ids(c)) w = Math.max(w, size(c, m, id)[0]);
+        return 1000 / steps(Player.get(c).duration(), (w - 2 * SIDE - HANDLE) * c.getResources().getDisplayMetrics().density);
+    }
+
+    /** Solo tempo e barra: un aggiornamento leggero. Il tempo si riscrive solo quando cambia il secondo. */
     static void updateProgress(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
+        long now = Player.get(c).position() / 1000;
+        boolean text = now != shown;
+        shown = now;
         for (int id : ids(c)) {
             int[] size = size(c, m, id);
             RemoteViews v = new RemoteViews(c.getPackageName(), layout(size[1]));
-            progress(c, v, size[0]);
+            progress(c, v, size[0], text);
             m.partiallyUpdateAppWidget(id, v);
         }
     }
@@ -222,7 +247,7 @@ public class MusicWidget extends AppWidgetProvider {
         int[][] says = {{R.id.output, R.string.output}, {R.id.like, R.string.like}, {R.id.previous, R.string.previous},
                 {R.id.play, R.string.play_pause}, {R.id.next, R.string.next}, {R.id.repeat, R.string.repeat}};
         for (int[] s : says) v.setContentDescription(s[0], Lang.s(c, s[1]));
-        progress(c, v, w);
+        progress(c, v, w, true);
         return v;
     }
 
@@ -260,7 +285,7 @@ public class MusicWidget extends AppWidgetProvider {
         return best;
     }
 
-    private static void progress(Context c, RemoteViews v, int widthDp) {
+    private static void progress(Context c, RemoteViews v, int widthDp, boolean text) {
         Player p = Player.get(c);
         long dur = p.duration(), pos = p.position();
         boolean active = p.active();
@@ -271,8 +296,10 @@ public class MusicWidget extends AppWidgetProvider {
         v.setProgressBar(R.id.ring, MAX, at, false);
         v.setProgressBar(R.id.dot, MAX, at, false);
         v.setProgressBar(R.id.rest, MAX, MAX - at, false);
-        v.setTextViewText(R.id.elapsed, active ? SessionRules.time(pos) : "");
-        v.setTextViewText(R.id.total, active && dur > 0 ? SessionRules.time(dur) : "");
+        if (text) {
+            v.setTextViewText(R.id.elapsed, active ? SessionRules.time(pos) : "");
+            v.setTextViewText(R.id.total, active && dur > 0 ? SessionRules.time(dur) : "");
+        }
         // L'onda va dall'inizio della barra al centro del pallino, e solo mentre la musica suona.
         float wave = HANDLE / 2f - 5 + (widthDp - 2 * SIDE - HANDLE) * f;
         boolean show = p.playing() && wave > 26;
