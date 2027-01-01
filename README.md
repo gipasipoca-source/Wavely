@@ -4,6 +4,7 @@ Widget per la schermata Home, con la sua app, che mostra e comanda il brano in r
 Lo stile è quello di [Voltly](https://github.com/gipasipoca-source/Voltly). Il tema «Copertina» prende il gradiente dai colori del brano in ascolto.
 
 - Copertina di sfondo, uscita audio, titolo, onda animata, tempo, cuore, precedente, pausa, successivo, ripeti.
+- Sfondo del widget: la copertina, oppure trasparente con scritte e tasti bianchi.
 - A player chiuso, anche dopo un riavvio, widget e app tengono la copertina dell'ultimo brano (`LastCover`, un file solo sul telefono).
 - Barra: un tocco salta a quel punto (Android non permette di trascinare dentro un widget; nell'app si può).
 - Cuore e ripeti usano i pulsanti del player. Con Metrolist si leggono `TOGGLE_LIKE` e `TOGGLE_REPEAT` e il loro stato.
