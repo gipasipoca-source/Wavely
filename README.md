@@ -34,4 +34,13 @@ Lo stile è quello di [Voltly](https://github.com/gipasipoca-source/Voltly). Il 
 `./gradlew assembleRelease testDebugUnitTest`. Per firmare: copia `keystore.properties.example` in `keystore.properties`.
 Le prove disegnano il widget in `app/build/widget-*.png`.
 
+## Pubblicare una release
+La fa GitHub (`.github/workflows/release.yml`) quando su `main` arriva una versione nuova:
+1. alza `versionCode` e `versionName` in `app/build.gradle`;
+2. scrivi le novità in `release/<versione>.md`, con i titoli `## Novità` e `## What's new` (l'app mostra quella nella lingua giusta);
+3. unisci la pull request: GitHub compila, prova, firma, controlla che firma e `versionCode` vadano bene rispetto all'ultima release e pubblica.
+
+L'avviso su Play Protect (`release/avviso.md`) e lo SHA-256 si aggiungono da soli. Se la release di quella versione c'è già, non succede niente.
+La chiave sta solo nei segreti del repository: `FIRMA_CHIAVE` (il file `.jks` in base64) e `FIRMA_PASSWORD`.
+
 Licenza GPL-3.0, come Voltly.
