@@ -177,7 +177,7 @@ public class MusicWidget extends AppWidgetProvider {
         String title = !allowed ? Lang.s(c, R.string.needs_access) : !active ? Lang.s(c, R.string.nothing_playing)
                 : p.artist().isEmpty() ? p.title() : p.title() + "  •  " + p.artist();
         v.setTextViewText(R.id.title, title);
-        scroll(c, v, title, w - (layout(h) == R.layout.widget_low ? LOW_TITLE : TITLE), p.playing() && active);
+        scroll(c, v, title, w - (layout(h) == R.layout.widget_low ? LOW_TITLE : TITLE), active);
 
         v.setImageViewResource(R.id.play, p.playing() ? R.drawable.ic_pause : R.drawable.ic_play);
         // Il player scelto non è aperto: il tasto play lo apre.
@@ -227,16 +227,16 @@ public class MusicWidget extends AppWidgetProvider {
     }
 
     /**
-     * Un titolo che non ci sta scorre mentre la musica suona. Il "marquee" di Android nei widget non parte (vuole il focus),
+     * Un titolo che non ci sta scorre di continuo, anche in pausa. Il "marquee" di Android nei widget non parte (vuole il focus),
      * quindi si muove una riga con il testo scritto due volte, con un'animazione che la Home ripete da sola.
      */
-    private static void scroll(Context c, RemoteViews v, String title, int roomDp, boolean playing) {
+    private static void scroll(Context c, RemoteViews v, String title, int roomDp, boolean song) {
         float d = c.getResources().getDisplayMetrics().density;
         TextView ruler = new TextView(c);
         ruler.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         ruler.setTextSize(TypedValue.COMPLEX_UNIT_PX, TITLE_SIZE * d);
         float text = ruler.getPaint().measureText(title);
-        boolean on = playing && text > roomDp * d;
+        boolean on = song && text > roomDp * d;
         v.setViewVisibility(R.id.title, on ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.title_scroll, on ? View.VISIBLE : View.GONE);
         v.removeAllViews(R.id.title_scroll);

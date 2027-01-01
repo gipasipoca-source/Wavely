@@ -138,7 +138,7 @@ public class WidgetTest {
 
     private static final String LONG = "The River Runs Black (Outlaw Country Rock)";
 
-    /** Un titolo lungo scorre, aggiornare il widget non lo fa ripartire, un altro brano o la pausa sì. */
+    /** Un titolo lungo scorre, aggiornare il widget o metterlo in pausa non lo fa ripartire, un altro brano sì. */
     @Test
     public void longTitleScrolls() throws Exception {
         play(true, 22000, LONG, "Dusty Roads");
@@ -156,16 +156,26 @@ public class WidgetTest {
 
         android.view.animation.Animation a = row.getAnimation();
         assertNotNull(a);
-        // Fermo per 2,5 secondi, poi scorre; alla fine del giro si ferma di nuovo e ricomincia.
-        long lap = a.getDuration(), rest = a.getStartOffset();
-        assertEquals(2500, rest);
+        // Scorre di continuo: una sosta a fine giro sembrava un blocco.
+        long lap = a.getDuration();
+        assertEquals(0, a.getStartOffset());
         long from = android.view.animation.AnimationUtils.currentAnimationTimeMillis();
         a.setStartTime(from);
-        assertEquals(0, shift(a, from + rest - 100), 1);
-        assertEquals(-row.getWidth() / 4f, shift(a, from + rest + lap / 2), 2);
+        float half = row.getWidth() / 2f, speed = half / lap;
+        // Tre giri, un fotogramma ogni 16 ms come sul telefono: il testo avanza sempre, anche al passaggio da un giro all'altro.
+        float last = shift(a, from);
+        int still = 0;
+        for (long at = 16; at < 3 * lap; at += 16) {
+            float now = shift(a, from + at), step = last - now;
+            if (step < 0) step += half;
+            assertTrue(at + ": " + step, step < 40 * speed);
+            if (step < 8 * speed) still++;
+            last = now;
+        }
+        assertTrue("Fotogrammi fermi: " + still, still <= 6);
         // Quanto si vede a metà e a tre quarti del giro. Fuori da una finestra l'ora del disegno è sempre 0.
         for (int part : new int[]{2, 3}) {
-            a.setStartTime(-rest - lap * part / 4);
+            a.setStartTime(-lap * part / 4);
             // Il primo disegno mostra ancora la posizione di prima.
             for (int i = 0; i < 2; i++) save("scroll-" + part, (View) x.getParent());
         }
@@ -175,12 +185,18 @@ public class WidgetTest {
         assertSame(a, x.findViewById(R.id.scroll_row).getAnimation());
         assertEquals(1, slot.getChildCount());
 
+        play(false, 23000, LONG, "Dusty Roads");
+        assertEquals(false, Player.get(c).playing());
+        MusicWidget.build(c, 383, 161).reapply(c, x);
+        assertEquals(View.VISIBLE, slot.getVisibility());
+        assertSame(a, x.findViewById(R.id.scroll_row).getAnimation());
+
         play(true, 0, LONG + " II", "Dusty Roads");
         MusicWidget.build(c, 383, 161).reapply(c, x);
         assertNotSame(lane, slot.getChildAt(0));
         assertEquals(1, slot.getChildCount());
 
-        play(false, 0, LONG, "Dusty Roads");
+        play(true, 0, "No More", "Disturbed");
         MusicWidget.build(c, 383, 161).reapply(c, x);
         assertEquals(View.GONE, slot.getVisibility());
         assertEquals(View.VISIBLE, x.findViewById(R.id.title).getVisibility());
