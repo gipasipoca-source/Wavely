@@ -1,0 +1,80 @@
+# Pubblica la release quando su main arriva una versione nuova (versionName in app/build.gradle).
+# Nelle pull request fa lo stesso giro con una chiave usa e getta e senza pubblicare niente.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prova:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Versione
+        id: versione
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/release.sh versione
+      - name: Compilazione e prove
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew --no-daemon assembleRelease testDebugUnitTest
+      - name: Firma con una chiave usa e getta
+        run: .github/release.sh firma-di-prova
+      - name: Controlli, senza pubblicare
+        if: steps.versione.outputs.nuova == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROVA: 'si'
+        run: .github/release.sh controlla
+
+  pubblica:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Versione
+        id: versione
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/release.sh versione
+      # Qui la chiave non c'è ancora: le librerie usate per compilare non la vedono.
+      - name: Compilazione e prove
+        if: steps.versione.outputs.nuova == 'si'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew --no-daemon assembleRelease testDebugUnitTest
+      - name: Firma
+        if: steps.versione.outputs.nuova == 'si'
+        env:
+          CHIAVE: ${{ secrets.FIRMA_CHIAVE }}
+          PASSWORD: ${{ secrets.FIRMA_PASSWORD }}
+        run: .github/release.sh firma
+      - name: Controlli
+        if: steps.versione.outputs.nuova == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/release.sh controlla
+      - name: Pubblicazione
+        if: steps.versione.outputs.nuova == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/release.sh pubblica
