@@ -222,6 +222,19 @@ public class WidgetTest {
         }
     }
 
+    /** Il pallino avanza di circa un pixel alla volta, senza aggiornare il widget più spesso del necessario. */
+    @Test
+    public void dotMovesSmoothly() {
+        int bar = 850;
+        for (int sec : new int[]{119, 180, 232, 400, 850, 3600}) {
+            int steps = MusicWidget.steps(sec * 1000L, bar);
+            assertTrue(sec + ": " + steps, bar / (float) sec / steps <= 1.01f);
+            assertTrue(sec + ": " + steps, steps == 1 || bar / (float) sec / (steps - 1) > 1);
+        }
+        assertEquals(1, MusicWidget.steps(0, bar));
+        assertEquals(8, MusicWidget.steps(20000, bar));
+    }
+
     @Test
     public void ends() throws Exception {
         play(true, 232000);

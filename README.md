@@ -3,7 +3,7 @@
 Widget per la schermata Home, con la sua app, che mostra e comanda il brano in riproduzione in qualunque player Android.
 Lo stile è quello di [Voltly](https://github.com/gipasipoca-source/Voltly). Il tema «Copertina» prende il gradiente dai colori del brano in ascolto.
 
-- Copertina di sfondo, uscita audio, titolo, onda animata, tempo, cuore, precedente, pausa, successivo, ripeti.
+- Copertina di sfondo, uscita audio, titolo, onda animata, tempo, cuore, precedente, pausa, successivo, ripeti. L'onda è scritta da `tools/onda.py`.
 - Sfondo del widget: la copertina, oppure trasparente con scritte e tasti bianchi.
 - I titoli che non ci stanno nel widget scorrono, anche in pausa.
 - A player chiuso, anche dopo un riavvio, widget e app tengono la copertina dell'ultimo brano (`LastCover`, un file solo sul telefono).
