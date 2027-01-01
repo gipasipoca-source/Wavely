@@ -45,7 +45,8 @@
                 android:shadowRadius="4"
                 android:text="@string/nothing_playing"
                 android:textColor="#FFFFFFFF"
-                android:textSize="14dp" />
+                android:includeFontPadding="false"
+                android:textSize="17dp" />
             </LinearLayout>
             <ImageView
                 android:id="@+id/output"
