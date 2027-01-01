@@ -2,6 +2,8 @@ package it.valori.wavely;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -39,26 +41,35 @@ import java.io.FileOutputStream;
 @Config(sdk = 35, qualifiers = "it-w411dp-h891dp-560dpi")
 public class WidgetTest {
     private final Context c = RuntimeEnvironment.getApplication();
+    private MediaController k;
 
     private void play(boolean playing, long pos) {
+        play(playing, pos, "No More", "Disturbed");
+    }
+
+    private void play(boolean playing, long pos, String title, String artist) {
         Settings.Secure.putString(c.getContentResolver(), "enabled_notification_listeners", MusicListener.component(c).flattenToString());
-        MediaSession s = new MediaSession(c, "test");
-        MediaController k = s.getController();
+        boolean first = k == null;
+        if (first) k = new MediaSession(c, "test").getController();
         String cover = System.getProperty("cover", "");
         Bitmap art = cover.isEmpty() ? null : BitmapFactory.decodeFile(cover);
         if (art == null) {
             art = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
             art.eraseColor(Color.rgb(20, 130, 120));
         }
-        MediaMetadata m = new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "No More")
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, "Disturbed").putLong(MediaMetadata.METADATA_KEY_DURATION, 232000)
+        MediaMetadata m = new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist).putLong(MediaMetadata.METADATA_KEY_DURATION, 232000)
                 .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art).build();
         PlaybackState p = new PlaybackState.Builder().setActions(PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_PLAY_PAUSE)
                 .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, pos, 1f, SystemClock.elapsedRealtime()).build();
         Shadows.shadowOf(k).setMetadata(m);
         Shadows.shadowOf(k).setPlaybackState(p);
         Shadows.shadowOf(k).setPackageName("test.player");
-        Shadows.shadowOf(c.getSystemService(android.media.session.MediaSessionManager.class)).addController(k);
+        if (first) Shadows.shadowOf(c.getSystemService(android.media.session.MediaSessionManager.class)).addController(k);
+        else {
+            Shadows.shadowOf(k).executeOnMetadataChanged(m);
+            Shadows.shadowOf(k).executeOnPlaybackStateChanged(p);
+        }
         Player.get(c).start();
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100));
     }
@@ -71,13 +82,17 @@ public class WidgetTest {
         int pw = Math.round(w * d), ph = Math.round(h * d);
         parent.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY));
         parent.layout(0, 0, pw, ph);
-        Bitmap b = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
+        save(name, parent);
+        return x;
+    }
+
+    private void save(String name, View parent) throws Exception {
+        Bitmap b = Bitmap.createBitmap(parent.getWidth(), parent.getHeight(), Bitmap.Config.ARGB_8888);
         parent.draw(new Canvas(b));
         File f = new File("build/widget-" + name + ".png");
         try (FileOutputStream o = new FileOutputStream(f)) {
             b.compress(Bitmap.CompressFormat.PNG, 100, o);
         }
-        return x;
     }
 
     @Test
@@ -119,6 +134,76 @@ public class WidgetTest {
         MusicWidget.build(c, 383, 161).reapply(c, x);
         assertEquals(View.VISIBLE, x.findViewById(R.id.cover).getVisibility());
         assertEquals(0xA6FFFFFF, ((TextView) x.findViewById(R.id.total)).getCurrentTextColor());
+    }
+
+    private static final String LONG = "The River Runs Black (Outlaw Country Rock)";
+
+    /** Un titolo lungo scorre, aggiornare il widget non lo fa ripartire, un altro brano o la pausa sì. */
+    @Test
+    public void longTitleScrolls() throws Exception {
+        play(true, 22000, LONG, "Dusty Roads");
+        draw("scroll-low", MusicWidget.build(c, 383, 110), 383, 110);
+        View x = draw("scroll-0", MusicWidget.build(c, 383, 161), 383, 161);
+        ViewGroup slot = x.findViewById(R.id.title_scroll);
+        assertEquals(View.VISIBLE, slot.getVisibility());
+        assertEquals(View.GONE, x.findViewById(R.id.title).getVisibility());
+        View lane = slot.getChildAt(0), row = x.findViewById(R.id.scroll_row);
+        assertEquals(LONG + "  •  Dusty Roads", ((TextView) x.findViewById(R.id.scroll_first)).getText().toString());
+        assertTrue(row.getWidth() > 2 * slot.getWidth());
+        assertEquals(row.getWidth(), 2 * x.findViewById(R.id.scroll_second).getLeft());
+        assertNotNull(((TextView) x.findViewById(R.id.scroll_first)).getLayout());
+        assertEquals(1, ((TextView) x.findViewById(R.id.scroll_first)).getLineCount());
+
+        android.view.animation.Animation a = row.getAnimation();
+        assertNotNull(a);
+        // Fermo per 2,5 secondi, poi scorre; alla fine del giro si ferma di nuovo e ricomincia.
+        long lap = a.getDuration(), rest = a.getStartOffset();
+        assertEquals(2500, rest);
+        long from = android.view.animation.AnimationUtils.currentAnimationTimeMillis();
+        a.setStartTime(from);
+        assertEquals(0, shift(a, from + rest - 100), 1);
+        assertEquals(-row.getWidth() / 4f, shift(a, from + rest + lap / 2), 2);
+        // Quanto si vede a metà e a tre quarti del giro. Fuori da una finestra l'ora del disegno è sempre 0.
+        for (int part : new int[]{2, 3}) {
+            a.setStartTime(-rest - lap * part / 4);
+            // Il primo disegno mostra ancora la posizione di prima.
+            for (int i = 0; i < 2; i++) save("scroll-" + part, (View) x.getParent());
+        }
+
+        MusicWidget.build(c, 383, 161).reapply(c, x);
+        assertSame(lane, slot.getChildAt(0));
+        assertSame(a, x.findViewById(R.id.scroll_row).getAnimation());
+        assertEquals(1, slot.getChildCount());
+
+        play(true, 0, LONG + " II", "Dusty Roads");
+        MusicWidget.build(c, 383, 161).reapply(c, x);
+        assertNotSame(lane, slot.getChildAt(0));
+        assertEquals(1, slot.getChildCount());
+
+        play(false, 0, LONG, "Dusty Roads");
+        MusicWidget.build(c, 383, 161).reapply(c, x);
+        assertEquals(View.GONE, slot.getVisibility());
+        assertEquals(View.VISIBLE, x.findViewById(R.id.title).getVisibility());
+    }
+
+    private static float shift(android.view.animation.Animation a, long at) {
+        android.view.animation.Transformation t = new android.view.animation.Transformation();
+        a.getTransformation(at, t);
+        float[] m = new float[9];
+        t.getMatrix().getValues(m);
+        return m[android.graphics.Matrix.MTRANS_X];
+    }
+
+    /** I titoli che ci stanno restano fermi, e la velocità resta simile per ogni lunghezza. */
+    @Test
+    public void shortTitleStays() throws Exception {
+        play(true, 61000);
+        View x = MusicWidget.build(c, 383, 161).apply(c, new FrameLayout(c));
+        assertEquals(View.GONE, x.findViewById(R.id.title_scroll).getVisibility());
+        for (int step = 260; step < 1400; step += 10) {
+            float speed = step / (float) MusicWidget.LAPS[MusicWidget.lap(step)][0];
+            assertTrue(step + ": " + speed, speed > 28 && speed < 42);
+        }
     }
 
     @Test
