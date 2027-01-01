@@ -259,18 +259,22 @@ ol li{margin-bottom:8px}
 </section>
 
 <section id="t-widget">
-  <h2>Copertina</h2>
+  <h2>Sfondo</h2>
   <div class="card pad">
-    <div class="lab"><span id="dimL">Scurisci la copertina</span><b id="dimV"></b></div>
+    <div class="seg full" id="clearSeg" style="margin-bottom:0" role="group" aria-label="Sfondo"><button data-v="0">Copertina</button><button data-v="1">Trasparente</button></div>
+    <p id="clearNote" style="margin-top:14px">Dietro al widget si vede lo sfondo della Home. Scritte e tasti sono bianchi.</p>
+    <div id="coverBox">
+    <div class="lab gap"><span id="dimL">Scurisci la copertina</span><b id="dimV"></b></div>
     <input type="range" class="sl" id="dim" min="0" max="100" step="5" aria-labelledby="dimL">
     <div class="lab gap"><span>Stile</span></div>
     <div class="seg full" id="blurSeg" style="margin-bottom:0"><button data-v="0">Nitida</button><button data-v="1">Sfocata</button></div>
+    </div>
   </div>
   <h2>Colore dell’onda</h2>
   <div class="card pad"><div class="dots" id="dots"></div></div>
   <div class="card pad">
     <h3>Usare il widget</h3>
-    <p>Tocca un punto della barra per saltare lì nel brano. Tocca la copertina per aprire il player. Tieni premuto il widget per cambiarne la misura.</p>
+    <p>Tocca un punto della barra per saltare lì nel brano. Tocca lo sfondo per aprire il player. Tieni premuto il widget per cambiarne la misura.</p>
   </div>
 </section>
 
@@ -926,6 +930,9 @@ window.updateChanged = (function(){
   function blur(v){ el('player').classList.toggle('blur', v === '1'); }
   blur(o.blur ? '1' : '0');
   seg('blurSeg', 'data-v', o.blur ? '1' : '0', function(v){ blur(v); call('setBlur', v === '1'); });
+  function clear(v){ el('clearNote').hidden = v !== '1'; el('coverBox').hidden = v === '1'; }
+  clear(o.clear ? '1' : '0');
+  seg('clearSeg', 'data-v', o.clear ? '1' : '0', function(v){ clear(v); call('setClear', v === '1'); });
   [['cover', 'Dalla copertina'], ['#2fc8ff', 'Azzurro'], ['#3ddc84', 'Verde'], ['#ffc53d', 'Giallo'], ['#ff7a45', 'Arancio'], ['#ff5c8a', 'Rosa'], ['#a98bff', 'Viola'], ['#ffffff', 'Bianco']].forEach(function(c){
     var b = document.createElement('button');
     b.className = 'dot' + (c[0] === 'cover' ? ' cov' : '');

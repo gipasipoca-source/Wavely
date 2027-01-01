@@ -342,7 +342,7 @@ public class MainActivity extends Activity implements Player.Listener {
         public String getSettings() {
             try {
                 return new JSONObject().put("dim", Prefs.dim(MainActivity.this)).put("blur", Prefs.blur(MainActivity.this))
-                        .put("accent", Prefs.accent(MainActivity.this))
+                        .put("clear", Prefs.clear(MainActivity.this)).put("accent", Prefs.accent(MainActivity.this))
                         .put("version", BuildConfig.VERSION_NAME).toString();
             } catch (JSONException e) {
                 return "{}";
@@ -357,6 +357,11 @@ public class MainActivity extends Activity implements Player.Listener {
         @JavascriptInterface
         public void setBlur(boolean on) {
             save(Prefs.of(MainActivity.this).edit().putBoolean("blur", on));
+        }
+
+        @JavascriptInterface
+        public void setClear(boolean on) {
+            save(Prefs.of(MainActivity.this).edit().putBoolean("clear", on));
         }
 
         @JavascriptInterface

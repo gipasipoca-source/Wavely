@@ -100,6 +100,27 @@ public class WidgetTest {
         draw("liked", MusicWidget.build(c, 383, 161), 383, 161);
     }
 
+    /** Sfondo trasparente: negli angoli non c'è niente, le scritte sono bianche; poi la copertina torna. */
+    @Test
+    public void clear() throws Exception {
+        play(true, 61000);
+        Prefs.of(c).edit().putBoolean("clear", true).apply();
+        for (int h : new int[]{161, 110}) {
+            View x = draw("clear-" + h, MusicWidget.build(c, 383, h), 383, h);
+            assertEquals(View.GONE, x.findViewById(R.id.cover).getVisibility());
+            Bitmap b = BitmapFactory.decodeFile("build/widget-clear-" + h + ".png");
+            assertEquals(0, Color.alpha(b.getPixel(b.getWidth() / 2, 8)));
+            assertEquals(0, Color.alpha(b.getPixel(12, b.getHeight() / 2)));
+        }
+        View x = MusicWidget.build(c, 383, 161).apply(c, new FrameLayout(c));
+        for (int id : new int[]{R.id.output_name, R.id.title, R.id.elapsed, R.id.total})
+            assertEquals(Color.WHITE, ((TextView) x.findViewById(id)).getCurrentTextColor());
+        Prefs.of(c).edit().putBoolean("clear", false).apply();
+        MusicWidget.build(c, 383, 161).reapply(c, x);
+        assertEquals(View.VISIBLE, x.findViewById(R.id.cover).getVisibility());
+        assertEquals(0xA6FFFFFF, ((TextView) x.findViewById(R.id.total)).getCurrentTextColor());
+    }
+
     @Test
     public void ends() throws Exception {
         play(true, 232000);

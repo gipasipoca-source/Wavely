@@ -44,6 +44,8 @@
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:text="@string/this_phone"
+                android:shadowColor="#99000000"
+                android:shadowRadius="4"
                 android:textColor="#E6FFFFFF"
                 android:textSize="12.5dp" />
             <ImageView
@@ -75,7 +77,8 @@
                 android:shadowRadius="4"
                 android:text="@string/nothing_playing"
                 android:textColor="#FFFFFFFF"
-                android:textSize="14dp" />
+                android:includeFontPadding="false"
+                android:textSize="17dp" />
         </LinearLayout>
         <FrameLayout
             android:id="@+id/seek"
@@ -197,6 +200,8 @@
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"
                 android:text=""
+                android:shadowColor="#99000000"
+                android:shadowRadius="4"
                 android:textColor="#A6FFFFFF"
                 android:textSize="11.5dp" />
             <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
@@ -206,6 +211,8 @@
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"
                 android:text=""
+                android:shadowColor="#99000000"
+                android:shadowRadius="4"
                 android:textColor="#A6FFFFFF"
                 android:textSize="11.5dp" />
         </LinearLayout>

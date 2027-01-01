@@ -140,11 +140,22 @@ public class MusicWidget extends AppWidgetProvider {
         return cached;
     }
 
+    /** Copertina, oppure niente sfondo e scritte tutte bianche. Si imposta sempre tutto: la Home riusa le viste già disegnate. */
+    private static void backdrop(Context c, RemoteViews v, int w, int h) {
+        boolean clear = Prefs.clear(c);
+        v.setInt(android.R.id.background, "setBackgroundResource", clear ? android.R.color.transparent : R.drawable.widget_shape);
+        v.setViewVisibility(R.id.cover, clear ? View.GONE : View.VISIBLE);
+        if (!clear) v.setImageViewBitmap(R.id.cover, background(c, w, h));
+        v.setTextColor(R.id.output_name, clear ? 0xFFFFFFFF : 0xE6FFFFFF);
+        v.setTextColor(R.id.elapsed, clear ? 0xFFFFFFFF : 0xA6FFFFFF);
+        v.setTextColor(R.id.total, clear ? 0xFFFFFFFF : 0xA6FFFFFF);
+    }
+
     static RemoteViews build(Context c, int w, int h) {
         Player p = Player.get(c);
         RemoteViews v = new RemoteViews(c.getPackageName(), layout(h));
         boolean allowed = MusicListener.allowed(c), active = allowed && p.active();
-        v.setImageViewBitmap(R.id.cover, background(c, w, h));
+        backdrop(c, v, w, h);
 
         Output out = p.output();
         v.setTextViewText(R.id.output_name, out.name);
@@ -173,7 +184,7 @@ public class MusicWidget extends AppWidgetProvider {
         int mode = p.repeatMode();
         boolean can = active && p.canRepeat();
         v.setImageViewResource(R.id.repeat, mode == 1 ? R.drawable.ic_repeat_one : R.drawable.ic_repeat);
-        v.setFloat(R.id.repeat, "setAlpha", !can ? .25f : mode > 0 ? 1f : .5f);
+        v.setFloat(R.id.repeat, "setAlpha", mode > 0 && can ? 1f : (can ? .5f : .25f) + (Prefs.clear(c) ? .15f : 0));
         click(c, v, R.id.repeat, "repeat");
 
         ColorStateList accent = ColorStateList.valueOf(p.accent());

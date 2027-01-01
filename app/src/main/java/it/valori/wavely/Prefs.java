@@ -24,6 +24,11 @@ final class Prefs {
         return of(c).getBoolean("blur", false);
     }
 
+    /** Widget senza copertina: dietro si vede lo sfondo della Home. */
+    static boolean clear(Context c) {
+        return of(c).getBoolean("clear", false);
+    }
+
     /** "cover" (dalla copertina) oppure un colore "#rrggbb". */
     static String accent(Context c) {
         return of(c).getString("accent", "#2fc8ff");
