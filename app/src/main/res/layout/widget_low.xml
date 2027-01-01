@@ -47,6 +47,12 @@
                 android:textColor="#FFFFFFFF"
                 android:includeFontPadding="false"
                 android:textSize="17dp" />
+            <FrameLayout
+                android:id="@+id/title_scroll"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:visibility="gone" />
             </LinearLayout>
             <ImageView
                 android:id="@+id/output"

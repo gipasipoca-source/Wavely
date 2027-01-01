@@ -8,11 +8,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
+import android.widget.TextView;
 
 /** Il widget: copertina di sfondo, uscita audio, brano, barra con l'onda e comandi. */
 public class MusicWidget extends AppWidgetProvider {
@@ -21,6 +23,14 @@ public class MusicWidget extends AppWidgetProvider {
     static final int ZONES = 30;
     /** Margine laterale (dp) e misura della zona del pallino, come in res/layout e res/drawable/seek_*. */
     private static final int SIDE = 22, HANDLE = 32, MAX = 10000;
+
+    /** Titolo che scorre: misura del testo, spazio tra una copia e l'altra (dp) e velocità (dp al secondo). */
+    private static final int TITLE_SIZE = 17, GAP = 48, SPEED = 35;
+    /** Quanto toglie alla riga del titolo il resto (margini e nota) nel widget normale e in quello basso, come in res/layout. */
+    private static final int TITLE = 2 * (SIDE + 6) + 19, LOW_TITLE = 2 * (SIDE + 36) + 19;
+    /** Secondi di un giro e il suo layout. */
+    static final int[][] LAPS = {{8, R.layout.widget_scroll_8}, {11, R.layout.widget_scroll_11}, {15, R.layout.widget_scroll_15},
+            {20, R.layout.widget_scroll_20}, {27, R.layout.widget_scroll_27}, {37, R.layout.widget_scroll_37}};
 
     // ---- Eventi
 
@@ -167,6 +177,7 @@ public class MusicWidget extends AppWidgetProvider {
         String title = !allowed ? Lang.s(c, R.string.needs_access) : !active ? Lang.s(c, R.string.nothing_playing)
                 : p.artist().isEmpty() ? p.title() : p.title() + "  •  " + p.artist();
         v.setTextViewText(R.id.title, title);
+        scroll(c, v, title, w - (layout(h) == R.layout.widget_low ? LOW_TITLE : TITLE), active);
 
         v.setImageViewResource(R.id.play, p.playing() ? R.drawable.ic_pause : R.drawable.ic_play);
         // Il player scelto non è aperto: il tasto play lo apre.
@@ -213,6 +224,40 @@ public class MusicWidget extends AppWidgetProvider {
         for (int[] s : says) v.setContentDescription(s[0], Lang.s(c, s[1]));
         progress(c, v, w);
         return v;
+    }
+
+    /**
+     * Un titolo che non ci sta scorre di continuo, anche in pausa. Il "marquee" di Android nei widget non parte (vuole il focus),
+     * quindi si muove una riga con il testo scritto due volte, con un'animazione che la Home ripete da sola.
+     */
+    private static void scroll(Context c, RemoteViews v, String title, int roomDp, boolean song) {
+        float d = c.getResources().getDisplayMetrics().density;
+        TextView ruler = new TextView(c);
+        ruler.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        ruler.setTextSize(TypedValue.COMPLEX_UNIT_PX, TITLE_SIZE * d);
+        float text = ruler.getPaint().measureText(title);
+        boolean on = song && text > roomDp * d;
+        v.setViewVisibility(R.id.title, on ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.title_scroll, on ? View.VISIBLE : View.GONE);
+        v.removeAllViews(R.id.title_scroll);
+        if (!on) return;
+        int step = (int) Math.ceil(text + GAP * d), lap = lap(step / d);
+        RemoteViews row = new RemoteViews(c.getPackageName(), LAPS[lap][1]);
+        row.setViewLayoutWidth(R.id.scroll_row, 2 * step, TypedValue.COMPLEX_UNIT_PX);
+        for (int id : new int[]{R.id.scroll_first, R.id.scroll_second}) {
+            row.setTextViewText(id, title);
+            row.setViewLayoutWidth(id, step, TypedValue.COMPLEX_UNIT_PX);
+        }
+        // Stesso brano, stesso numero: la Home tiene la riga com'è e il titolo non riparte da capo a ogni aggiornamento.
+        v.addStableView(R.id.title_scroll, row, (title + "/" + step).hashCode() & 0x3FFFFFFF);
+    }
+
+    /** La durata del giro che porta più vicino alla velocità voluta: in un widget la durata si sceglie solo tra quelle nelle risorse. */
+    static int lap(float stepDp) {
+        int best = 0;
+        for (int i = 1; i < LAPS.length; i++)
+            if (Math.abs(stepDp / LAPS[i][0] - SPEED) < Math.abs(stepDp / LAPS[best][0] - SPEED)) best = i;
+        return best;
     }
 
     private static void progress(Context c, RemoteViews v, int widthDp) {

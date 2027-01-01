@@ -1,0 +1,7 @@
+<!-- Un giro del titolo in 27 secondi: la riga contiene il testo due volte, quindi a metà è uguale all'inizio e il giro riparte senza fermarsi. -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="27000"
+    android:fromXDelta="0%"
+    android:interpolator="@android:anim/linear_interpolator"
+    android:repeatCount="infinite"
+    android:toXDelta="-50%" />
