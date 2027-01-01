@@ -29,6 +29,14 @@ public class MusicWidget extends AppWidgetProvider {
         MusicListener.wake(c);
         Player.get(c).start();
         updateAll(c);
+        // Se l'app è aperta, il tasto "Aggiungi il widget" sparisce subito.
+        Player.get(c).changed();
+    }
+
+    /** Tolto l'ultimo widget, il tasto per aggiungerlo torna nella schermata Player. */
+    @Override
+    public void onDeleted(Context c, int[] ids) {
+        Player.get(c).changed();
     }
 
     @Override

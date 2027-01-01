@@ -120,4 +120,24 @@ public class WidgetTest {
         assertEquals(c.getString(R.string.needs_access), ((TextView) x.findViewById(R.id.title)).getText().toString());
         draw("preview", new RemoteViews(c.getPackageName(), R.layout.widget_preview), 383, 161);
     }
+
+    /** Aggiungere o togliere il widget avvisa l'app aperta, che nasconde o rimostra il tasto. */
+    @Test
+    public void addAndRemoveTellTheApp() {
+        android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(c);
+        int[] calls = {0};
+        Player.get(c).setListener(() -> calls[0]++);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100));
+        calls[0] = 0;
+        assertEquals(false, MusicWidget.any(c));
+        int id = Shadows.shadowOf(m).createWidget(MusicWidget.class, R.layout.widget);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100));
+        assertTrue(MusicWidget.any(c));
+        assertTrue(calls[0] > 0);
+        calls[0] = 0;
+        new MusicWidget().onDeleted(c, new int[]{id});
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100));
+        assertTrue(calls[0] > 0);
+        Player.get(c).setListener(null);
+    }
 }
